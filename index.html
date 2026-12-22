@@ -71,6 +71,10 @@
     <!-- Lucide Icons (バージョン固定) -->
     <!-- TODO: 本番デプロイ前にSRIハッシュ(integrity)を検証・付与 -->
     <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
+<!-- Firebase JS SDK (Compat / CDN) -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" crossorigin="anonymous"></script>
 
     <style>
         /* ===== 将来: styles.css へ分離 ===== */
@@ -2326,24 +2330,43 @@
 
         // --- 認証サービス（現在は匿名ID・将来Firebase Authへ差し替え） ---
         const AuthService = {
-            _cachedUser: null,
-            getCurrentUser: async function () {
-                if (this._cachedUser) return this._cachedUser;
-                let uid = SafeStorage.getRaw(CONFIG.STORAGE_KEYS.v4.uid) || '';
-                if (!uid) uid = SafeStorage.getRaw(CONFIG.STORAGE_KEYS.v3.uid) || '';
-                if (!uid) uid = Util.generateId('sk');
-                SafeStorage.setRaw(CONFIG.STORAGE_KEYS.v4.uid, uid);
-                this._cachedUser = { uid: uid, isAnonymous: true };
-                return this._cachedUser;
-            },
-            setUidForImport: async function (newUid) {
-                const clean = String(newUid || '').trim();
-                if (!clean || clean.length < 4) return this.getCurrentUser();
-                SafeStorage.setRaw(CONFIG.STORAGE_KEYS.v4.uid, clean);
-                this._cachedUser = { uid: clean, isAnonymous: true };
+    _cachedUser: null,
+    _fbAuth: null,
+    _ensureFirebase: function () {
+        if (!CONFIG.FIREBASE || !CONFIG.FIREBASE.enabled) return null;
+        if (typeof window.firebase === 'undefined') return null;
+        if (!window.firebase.apps.length) {
+            window.firebase.initializeApp(CONFIG.FIREBASE.firebaseConfig);
+        }
+        this._fbAuth = window.firebase.auth();
+        return this._fbAuth;
+    },
+    getCurrentUser: async function () {
+        if (this._cachedUser) return this._cachedUser;
+        const auth = this._ensureFirebase();
+        if (auth) {
+            const cred = auth.currentUser ? { user: auth.currentUser } : await auth.signInAnonymously();
+            if (cred && cred.user) {
+                SafeStorage.setRaw(CONFIG.STORAGE_KEYS.v4.uid, cred.user.uid);
+                this._cachedUser = { uid: cred.user.uid, isAnonymous: true };
                 return this._cachedUser;
             }
-        };
+        }
+        let uid = SafeStorage.getRaw(CONFIG.STORAGE_KEYS.v4.uid) || '';
+        if (!uid) uid = SafeStorage.getRaw(CONFIG.STORAGE_KEYS.v3.uid) || '';
+        if (!uid) uid = Util.generateId('sk');
+        SafeStorage.setRaw(CONFIG.STORAGE_KEYS.v4.uid, uid);
+        this._cachedUser = { uid: uid, isAnonymous: true };
+        return this._cachedUser;
+    },
+    setUidForImport: async function (newUid) {
+        const clean = String(newUid || '').trim();
+        if (!clean || clean.length < 4) return this.getCurrentUser();
+        SafeStorage.setRaw(CONFIG.STORAGE_KEYS.v4.uid, clean);
+        this._cachedUser = { uid: clean, isAnonymous: true };
+        return this._cachedUser;
+    }
+};
 
         // --- レート制限フック（連続投稿・連続通報の防止） ---
         const RateLimitService = {
