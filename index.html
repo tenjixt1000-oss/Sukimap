@@ -2252,28 +2252,98 @@
                     .replace(/[\s ・\-ー_()（）【】「」'".,、。]/g, '');
             },
             geocodeAddress: async function (address) {
-                const q = String(address || '').trim();
-                if (!q) return null;
-                const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-                const timer = controller ? setTimeout(function () { controller.abort(); }, 6000) : null;
-                try {
-                    const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q);
-                    const res = await fetch(url, {
-                        headers: { 'Accept': 'application/json' },
-                        signal: controller ? controller.signal : undefined
-                    });
-                    if (!res.ok) return null;
-                    const list = await res.json();
-                    if (!Array.isArray(list) || list.length === 0) return null;
-                    const lat = Number(list[0].lat);
-                    const lng = Number(list[0].lon);
+                const raw = String(address || '').trim();
+                if (!raw) return null;
+
+                function validCoords(lat, lng) {
                     if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+                    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
                     return { lat: Number(lat.toFixed(5)), lng: Number(lng.toFixed(5)) };
-                } catch (e) {
-                    return null;
-                } finally {
-                    if (timer) clearTimeout(timer);
                 }
+
+                // 1. GoogleマップURL（!3d緯度!4d経度 / @緯度,経度）または座標直入力に対応
+                const pinMatch = raw.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+                if (pinMatch) return validCoords(Number(pinMatch[1]), Number(pinMatch[2]));
+                const atMatch = raw.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+                if (atMatch) return validCoords(Number(atMatch[1]), Number(atMatch[2]));
+                const directMatch = raw.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,、\s]\s*(-?\d+(?:\.\d+)?)\s*$/);
+                if (directMatch) return validCoords(Number(directMatch[1]), Number(directMatch[2]));
+
+                async function fetchJson(url, timeoutMs) {
+                    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                    const timer = controller ? setTimeout(function () { controller.abort(); }, timeoutMs || 5000) : null;
+                    try {
+                        const res = await fetch(url, {
+                            headers: { 'Accept': 'application/json' },
+                            signal: controller ? controller.signal : undefined
+                        });
+                        if (!res.ok) return null;
+                        return await res.json();
+                    } catch (e) {
+                        return null;
+                    } finally {
+                        if (timer) clearTimeout(timer);
+                    }
+                }
+
+                // 2. 郵便番号・全角記号・ビル名を整理して検索候補を段階生成
+                const normalized = raw
+                    .normalize('NFKC')
+                    .replace(/〒?\s*\d{3}-\d{4}\s*/g, '')
+                    .replace(/[−‐―ー]/g, '-')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+
+                const candidates = [];
+                function pushCand(str) {
+                    const s = String(str || '').trim();
+                    if (s.length >= 4 && candidates.indexOf(s) === -1) candidates.push(s);
+                }
+
+                pushCand(normalized);
+                const withoutBuilding = normalized.split(' ')[0];
+                pushCand(withoutBuilding);
+                const trim1 = withoutBuilding.replace(/-\d+$/, '');
+                pushCand(trim1);
+                const trim2 = trim1.replace(/-\d+$/, '');
+                pushCand(trim2);
+
+                const hasJapanese = /[\u3040-\u30ff\u3400-\u9fff]/.test(normalized);
+
+                // 3. 日本の住所：国土地理院API（座標は [経度, 緯度] 順）
+                if (hasJapanese) {
+                    for (let i = 0; i < candidates.length; i++) {
+                        const gsiUrl = 'https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(candidates[i]);
+                        const gsiList = await fetchJson(gsiUrl, 5000);
+                        if (Array.isArray(gsiList) && gsiList.length > 0 &&
+                            gsiList[0].geometry && Array.isArray(gsiList[0].geometry.coordinates)) {
+                            const c = gsiList[0].geometry.coordinates;
+                            const hit = validCoords(Number(c[1]), Number(c[0]));
+                            if (hit) return hit;
+                        }
+                    }
+                }
+
+                // 4. 海外住所・未ヒット時のフォールバック：Photon（OSM系・表記揺れに強い）
+                for (let j = 0; j < Math.min(candidates.length, 2); j++) {
+                    const photonUrl = 'https://photon.komoot.io/api/?limit=1&q=' + encodeURIComponent(candidates[j]);
+                    const photonData = await fetchJson(photonUrl, 5000);
+                    if (photonData && Array.isArray(photonData.features) && photonData.features.length > 0 &&
+                        photonData.features[0].geometry && Array.isArray(photonData.features[0].geometry.coordinates)) {
+                        const c = photonData.features[0].geometry.coordinates;
+                        const hit = validCoords(Number(c[1]), Number(c[0]));
+                        if (hit) return hit;
+                    }
+                }
+
+                // 5. 最終フォールバック：Nominatim
+                const nomUrl = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(candidates[0] || raw);
+                const nomList = await fetchJson(nomUrl, 5000);
+                if (Array.isArray(nomList) && nomList.length > 0) {
+                    return validCoords(Number(nomList[0].lat), Number(nomList[0].lon));
+                }
+
+                return null;
             },
             findDuplicateShop: function (shops, name, address, coords) {
                 const normName = Util.normalizeShopText(name);
