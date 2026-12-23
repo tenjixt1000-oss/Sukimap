@@ -2966,6 +2966,54 @@
                 }
             }
 
+            function getFirestoreDb() {
+                if (!CONFIG.FIREBASE || !CONFIG.FIREBASE.enabled) return null;
+                if (typeof window.firebase === 'undefined' || !window.firebase.firestore) return null;
+                try {
+                    if (!window.firebase.apps.length) {
+                        window.firebase.initializeApp(CONFIG.FIREBASE.firebaseConfig);
+                    }
+                    return window.firebase.firestore();
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            async function readCloudDbOrFallback() {
+                const localDb = readDb();
+                const fs = getFirestoreDb();
+                if (!fs) return localDb;
+
+                try {
+                    await AuthService.getCurrentUser();
+                    const [shopsSnap, menusSnap, reportsSnap, flagsSnap] = await Promise.all([
+                        fs.collection('shops').get(),
+                        fs.collection('menus').get(),
+                        fs.collection('reports').get(),
+                        fs.collection('flags').get()
+                    ]);
+
+                    const cloudDb = {
+                        schemaVersion: CONFIG.SCHEMA_VERSION,
+                        shops: shopsSnap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }),
+                        menus: menusSnap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }),
+                        reports: reportsSnap.docs.map(function (d) {
+                            const data = d.data() || {};
+                            const safePhotos = Array.isArray(data.photos)
+                                ? data.photos.filter(function (u) { return typeof u === 'string' && u.indexOf('idb://') !== 0; })
+                                : [];
+                            return Object.assign({ id: d.id }, data, { photos: safePhotos });
+                        }),
+                        flags: flagsSnap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); })
+                    };
+                    SafeStorage.setJson(CONFIG.STORAGE_KEYS.v4.db, cloudDb);
+                    return cloudDb;
+                } catch (err) {
+                    console.warn('Firestore read fallback to local:', err);
+                    return localDb;
+                }
+            }
+
             function isVisibleRecord(rec, currentUid) {
                 const st = rec.status || 'published';
                 if (st === 'published') return true;
@@ -2977,7 +3025,6 @@
                 const shopMap = new Map();
                 const orderedShopIds = [];
 
-                // ユーザー新規店舗を先頭に追加
                 db.shops.forEach(function (s) {
                     if (!isVisibleRecord(s, currentUid)) return;
                     const cloned = Object.assign({}, s, {
@@ -2990,7 +3037,6 @@
                     orderedShopIds.push(cloned.id);
                 });
 
-                // SEED_SHOPS を非破壊で展開（内容は変更しない）
                 SEED_SHOPS.forEach(function (s) {
                     if (shopMap.has(s.id)) return;
                     const cloned = Object.assign({}, s, {
@@ -3007,9 +3053,7 @@
                     orderedShopIds.push(cloned.id);
                 });
 
-                // メニューを shopId 参照で結合
                 const menuMap = new Map();
-
                 db.menus.forEach(function (m) {
                     if (!isVisibleRecord(m, currentUid)) return;
                     const targetShop = shopMap.get(m.shopId);
@@ -3040,7 +3084,6 @@
                     });
                 });
 
-                // レポートを menuId 参照で結合
                 db.reports.forEach(function (r) {
                     if (!isVisibleRecord(r, currentUid)) return;
                     const targetMenu = menuMap.get(r.menuId);
@@ -3070,7 +3113,6 @@
                     });
                 });
 
-                // 最終確認日（最新レポート日）と投稿件数を算出
                 const result = [];
                 orderedShopIds.forEach(function (sid) {
                     const shopObj = shopMap.get(sid);
@@ -3099,7 +3141,7 @@
             return {
                 listShops: async function () {
                     const user = await AuthService.getCurrentUser();
-                    const db = readDb();
+                    const db = await readCloudDbOrFallback();
                     return buildHydratedShops(db, user.uid);
                 },
                 getShopsInBounds: async function (bounds) {
@@ -3130,7 +3172,7 @@
                     const menuId = Util.generateId('um');
                     const reportId = Util.generateId('ur');
 
-                    db.shops.unshift({
+                    const shopDoc = {
                         id: shopId,
                         slug: Util.slugifyShopId(shopId),
                         name: shopInput.name,
@@ -3150,8 +3192,8 @@
                         status: status,
                         createdAt: now,
                         updatedAt: now
-                    });
-                    db.menus.unshift({
+                    };
+                    const menuDoc = {
                         id: menuId,
                         shopId: shopId,
                         name: menuInput.name,
@@ -3159,8 +3201,10 @@
                         status: status,
                         createdAt: now,
                         updatedAt: now
-                    });
-                    db.reports.unshift({
+                    };
+                    const cloudPhotos = (Array.isArray(reportInput.photos) ? reportInput.photos : [])
+                        .filter(function (u) { return typeof u === 'string' && u.indexOf('idb://') !== 0; });
+                    const reportDoc = {
                         id: reportId,
                         shopId: shopId,
                         menuId: menuId,
@@ -3174,8 +3218,22 @@
                         likes: 0,
                         createdAt: now,
                         updatedAt: now
-                    });
+                    };
+
+                    db.shops.unshift(shopDoc);
+                    db.menus.unshift(menuDoc);
+                    db.reports.unshift(reportDoc);
                     writeDb(db);
+
+                    const fs = getFirestoreDb();
+                    if (fs) {
+                        const fsReportDoc = Object.assign({}, reportDoc, { photos: cloudPhotos });
+                        await Promise.all([
+                            fs.collection('shops').doc(shopId).set(shopDoc),
+                            fs.collection('menus').doc(menuId).set(menuDoc),
+                            fs.collection('reports').doc(reportId).set(fsReportDoc)
+                        ]);
+                    }
                     return { shopId: shopId, menuId: menuId, reportId: reportId, status: status };
                 },
                 addMenu: async function (shopId, menuInput, reportInput) {
@@ -3192,7 +3250,7 @@
                     const menuId = Util.generateId('um');
                     const reportId = Util.generateId('ur');
 
-                    db.menus.unshift({
+                    const menuDoc = {
                         id: menuId,
                         shopId: shopId,
                         name: menuInput.name,
@@ -3200,8 +3258,10 @@
                         status: status,
                         createdAt: now,
                         updatedAt: now
-                    });
-                    db.reports.unshift({
+                    };
+                    const cloudPhotos = (Array.isArray(reportInput.photos) ? reportInput.photos : [])
+                        .filter(function (u) { return typeof u === 'string' && u.indexOf('idb://') !== 0; });
+                    const reportDoc = {
                         id: reportId,
                         shopId: shopId,
                         menuId: menuId,
@@ -3215,8 +3275,20 @@
                         likes: 0,
                         createdAt: now,
                         updatedAt: now
-                    });
+                    };
+
+                    db.menus.unshift(menuDoc);
+                    db.reports.unshift(reportDoc);
                     writeDb(db);
+
+                    const fs = getFirestoreDb();
+                    if (fs) {
+                        const fsReportDoc = Object.assign({}, reportDoc, { photos: cloudPhotos });
+                        await Promise.all([
+                            fs.collection('menus').doc(menuId).set(menuDoc),
+                            fs.collection('reports').doc(reportId).set(fsReportDoc)
+                        ]);
+                    }
                     return { shopId: shopId, menuId: menuId, reportId: reportId, status: status };
                 },
                 addReport: async function (shopId, menuId, reportInput) {
@@ -3231,7 +3303,9 @@
                     const status = CONFIG.MODERATION.defaultPostStatus;
 
                     const reportId = Util.generateId('ur');
-                    db.reports.unshift({
+                    const cloudPhotos = (Array.isArray(reportInput.photos) ? reportInput.photos : [])
+                        .filter(function (u) { return typeof u === 'string' && u.indexOf('idb://') !== 0; });
+                    const reportDoc = {
                         id: reportId,
                         shopId: shopId,
                         menuId: menuId,
@@ -3245,8 +3319,15 @@
                         likes: 0,
                         createdAt: now,
                         updatedAt: now
-                    });
+                    };
+
+                    db.reports.unshift(reportDoc);
                     writeDb(db);
+
+                    const fs = getFirestoreDb();
+                    if (fs) {
+                        await fs.collection('reports').doc(reportId).set(Object.assign({}, reportDoc, { photos: cloudPhotos }));
+                    }
                     return { shopId: shopId, menuId: menuId, reportId: reportId, status: status };
                 },
                 deleteShop: async function (shopId) {
@@ -3256,9 +3337,11 @@
                     db.menus.forEach(function (m) {
                         if (m.shopId === shopId) removedMenuIds[m.id] = true;
                     });
+                    const removedReportIds = [];
                     const removedPhotos = [];
                     db.reports.forEach(function (r) {
                         if (r.shopId === shopId || removedMenuIds[r.menuId]) {
+                            removedReportIds.push(r.id);
                             (r.photos || []).forEach(function (u) { removedPhotos.push(u); });
                         }
                     });
@@ -3268,15 +3351,28 @@
                     db.reports = db.reports.filter(function (r) { return r.shopId !== shopId && !removedMenuIds[r.menuId]; });
                     writeDb(db);
 
+                    const fs = getFirestoreDb();
+                    if (fs) {
+                        const deletes = [fs.collection('shops').doc(shopId).delete()];
+                        Object.keys(removedMenuIds).forEach(function (mid) {
+                            deletes.push(fs.collection('menus').doc(mid).delete());
+                        });
+                        removedReportIds.forEach(function (rid) {
+                            deletes.push(fs.collection('reports').doc(rid).delete());
+                        });
+                        await Promise.all(deletes);
+                    }
                     await Promise.all(removedPhotos.map(function (u) { return PhotoStorage.remove(u); }));
                     return true;
                 },
                 deleteMenu: async function (shopId, menuId) {
                     const user = await AuthService.getCurrentUser();
                     const db = readDb();
+                    const removedReportIds = [];
                     const removedPhotos = [];
                     db.reports.forEach(function (r) {
                         if (r.menuId === menuId) {
+                            removedReportIds.push(r.id);
                             (r.photos || []).forEach(function (u) { removedPhotos.push(u); });
                         }
                     });
@@ -3285,6 +3381,14 @@
                     db.reports = db.reports.filter(function (r) { return r.menuId !== menuId; });
                     writeDb(db);
 
+                    const fs = getFirestoreDb();
+                    if (fs) {
+                        const deletes = [fs.collection('menus').doc(menuId).delete()];
+                        removedReportIds.forEach(function (rid) {
+                            deletes.push(fs.collection('reports').doc(rid).delete());
+                        });
+                        await Promise.all(deletes);
+                    }
                     await Promise.all(removedPhotos.map(function (u) { return PhotoStorage.remove(u); }));
                     return true;
                 },
@@ -3301,6 +3405,10 @@
                     db.reports = db.reports.filter(function (r) { return !(r.id === reportId && r.authorUid === user.uid); });
                     writeDb(db);
 
+                    const fs = getFirestoreDb();
+                    if (fs) {
+                        await fs.collection('reports').doc(reportId).delete();
+                    }
                     await Promise.all(removedPhotos.map(function (u) { return PhotoStorage.remove(u); }));
                     return true;
                 },
@@ -3327,7 +3435,7 @@
                 submitFlag: async function (flagInput) {
                     const rl = await RateLimitService.checkAndRecord('submit_flag');
                     if (!rl.allowed) {
-                        throw createServiceError('RATE_LIMITED', '連続送信を制限しています。あと' + rl.retryAfterSec + '秒ほどお待ちください。');
+                        throw createServiceError('RATE_LIMITED', '連続投稿を制限しています。あと' + rl.retryAfterSec + '秒ほどお待ちください。');
                     }
                     const user = await AuthService.getCurrentUser();
                     const db = readDb();
@@ -3345,6 +3453,11 @@
                     };
                     db.flags.push(flagDoc);
                     writeDb(db);
+
+                    const fs = getFirestoreDb();
+                    if (fs) {
+                        await fs.collection('flags').doc(flagDoc.id).set(flagDoc);
+                    }
                     return flagDoc;
                 }
             };
