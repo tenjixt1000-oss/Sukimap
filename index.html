@@ -3281,6 +3281,25 @@
 
             return {
                 listShops: async function () {
+                    if (!window.__sukimapSeedJsonLoaded) {
+                        window.__sukimapSeedJsonLoaded = true;
+                        try {
+                            const res = await fetch('./seed-shops.json');
+                            if (res.ok) {
+                                const extra = await res.json();
+                                if (Array.isArray(extra)) {
+                                    const existingIds = {};
+                                    SEED_SHOPS.forEach(function (s) { existingIds[s.id] = true; });
+                                    extra.forEach(function (s) {
+                                        if (s && s.id && !existingIds[s.id]) {
+                                            SEED_SHOPS.push(s);
+                                            existingIds[s.id] = true;
+                                        }
+                                    });
+                                }
+                            }
+                        } catch (e) {}
+                    }
                     const user = await AuthService.getCurrentUser();
                     const db = await readCloudDbOrFallback();
                     return buildHydratedShops(db, user.uid);
@@ -3473,19 +3492,33 @@
                 },
                 deleteShop: async function (shopId) {
                     const user = await AuthService.getCurrentUser();
-                    const db = readDb();
+                    const db = await readCloudDbOrFallback();
+                    const targetShop = db.shops.find(function (s) { return s.id === shopId; });
+                    if (!targetShop || targetShop.authorUid !== user.uid) {
+                        throw createServiceError('FORBIDDEN', '自分が登録したお店のみ削除できます。');
+                    }
+
                     const removedMenuIds = {};
+                    let hasOtherContrib = false;
                     db.menus.forEach(function (m) {
-                        if (m.shopId === shopId) removedMenuIds[m.id] = true;
+                        if (m.shopId === shopId) {
+                            removedMenuIds[m.id] = true;
+                            if (m.authorUid && m.authorUid !== user.uid) hasOtherContrib = true;
+                        }
                     });
                     const removedReportIds = [];
                     const removedPhotos = [];
                     db.reports.forEach(function (r) {
                         if (r.shopId === shopId || removedMenuIds[r.menuId]) {
+                            if (r.authorUid && r.authorUid !== user.uid) hasOtherContrib = true;
                             removedReportIds.push(r.id);
                             (r.photos || []).forEach(function (u) { removedPhotos.push(u); });
                         }
                     });
+
+                    if (hasOtherContrib) {
+                        throw createServiceError('HAS_OTHER_CONTRIBUTIONS', '他の方のメニューや実食レポが投稿されているため削除できません。閉店・変更は「修正依頼」からご連絡ください。');
+                    }
 
                     db.shops = db.shops.filter(function (s) { return !(s.id === shopId && s.authorUid === user.uid); });
                     db.menus = db.menus.filter(function (m) { return m.shopId !== shopId; });
@@ -3508,15 +3541,26 @@
                 },
                 deleteMenu: async function (shopId, menuId) {
                     const user = await AuthService.getCurrentUser();
-                    const db = readDb();
+                    const db = await readCloudDbOrFallback();
+                    const targetMenu = db.menus.find(function (m) { return m.id === menuId; });
+                    if (!targetMenu || targetMenu.authorUid !== user.uid) {
+                        throw createServiceError('FORBIDDEN', '自分が追加したメニューのみ削除できます。');
+                    }
+
                     const removedReportIds = [];
                     const removedPhotos = [];
+                    let hasOtherReport = false;
                     db.reports.forEach(function (r) {
                         if (r.menuId === menuId) {
+                            if (r.authorUid && r.authorUid !== user.uid) hasOtherReport = true;
                             removedReportIds.push(r.id);
                             (r.photos || []).forEach(function (u) { removedPhotos.push(u); });
                         }
                     });
+
+                    if (hasOtherReport) {
+                        throw createServiceError('HAS_OTHER_CONTRIBUTIONS', '他の方の実食レポが投稿されているためメニューを削除できません（自分の実食レポのみ削除可能です）。');
+                    }
 
                     db.menus = db.menus.filter(function (m) { return !(m.id === menuId && m.authorUid === user.uid); });
                     db.reports = db.reports.filter(function (r) { return r.menuId !== menuId; });
@@ -3529,26 +3573,6 @@
                             deletes.push(fs.collection('reports').doc(rid).delete());
                         });
                         await Promise.all(deletes);
-                    }
-                    await Promise.all(removedPhotos.map(function (u) { return PhotoStorage.remove(u); }));
-                    return true;
-                },
-                deleteReport: async function (shopId, menuId, reportId) {
-                    const user = await AuthService.getCurrentUser();
-                    const db = readDb();
-                    const removedPhotos = [];
-                    db.reports.forEach(function (r) {
-                        if (r.id === reportId && r.authorUid === user.uid) {
-                            (r.photos || []).forEach(function (u) { removedPhotos.push(u); });
-                        }
-                    });
-
-                    db.reports = db.reports.filter(function (r) { return !(r.id === reportId && r.authorUid === user.uid); });
-                    writeDb(db);
-
-                    const fs = getFirestoreDb();
-                    if (fs) {
-                        await fs.collection('reports').doc(reportId).delete();
                     }
                     await Promise.all(removedPhotos.map(function (u) { return PhotoStorage.remove(u); }));
                     return true;
@@ -6170,7 +6194,11 @@
                         '</div>';
                     }).join('');
 
-                    const isUserMenu = menu.authorUid === AppState.anonUid || menu.ownerUid === AppState.anonUid;
+                    const hasOtherMenuReports = (menu.reports || []).some(function (r) {
+                        const rUid = r.authorUid || r.ownerUid;
+                        return rUid && rUid !== AppState.anonUid;
+                    });
+                    const isUserMenu = (menu.authorUid === AppState.anonUid || menu.ownerUid === AppState.anonUid) && !hasOtherMenuReports;
                     const isFocused = focusMenuId && menu.id === focusMenuId;
 
                     return '<div id="detail_menu_' + escapeHtml(menu.id) + '" class="border ' + (isFocused ? 'border-teal-500 ring-2 ring-teal-200' : 'border-indigo-100') + ' rounded-2xl p-3.5 bg-white/95 shadow-sm space-y-2.5">' +
@@ -6244,7 +6272,15 @@
                 }
             }
 
-            const isUserShop = shop.authorUid === AppState.anonUid || shop.ownerUid === AppState.anonUid;
+            const hasOtherShopContrib = (shop.menus || []).some(function (m) {
+                const mUid = m.authorUid || m.ownerUid;
+                if (mUid && mUid !== AppState.anonUid) return true;
+                return (m.reports || []).some(function (r) {
+                    const rUid = r.authorUid || r.ownerUid;
+                    return rUid && rUid !== AppState.anonUid;
+                });
+            });
+            const isUserShop = (shop.authorUid === AppState.anonUid || shop.ownerUid === AppState.anonUid) && !hasOtherShopContrib;
 
             // 店舗詳細内のアレルギー注意書き（常時表示・一覧内限定方針のためここには広告を置かない）
             const allergyNoticeHtml =
