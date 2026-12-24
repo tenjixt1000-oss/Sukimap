@@ -3386,8 +3386,40 @@
                 return false;
             }
 
-            let seedJsonPromise = null;
-            let seedJsonDone = false;
+            let seedIndexData = null;
+            let seedIndexPromise = null;
+            let legacySeedMode = false;
+            let legacySeedPromise = null;
+            let legacySeedDone = false;
+            const loadedRegionIds = new Set();
+            const regionLoadPromises = new Map();
+            let seedShopIdSet = null;
+
+            function ensureSeedIdSet() {
+                if (!seedShopIdSet) {
+                    seedShopIdSet = new Set();
+                    for (let i = 0; i < SEED_SHOPS.length; i++) {
+                        seedShopIdSet.add(SEED_SHOPS[i].id);
+                    }
+                }
+                return seedShopIdSet;
+            }
+
+            function appendCompactSeedRows(rows, templates) {
+                const idSet = ensureSeedIdSet();
+                let added = 0;
+                for (let i = 0; i < rows.length; i++) {
+                    const row = rows[i];
+                    if (!row || !row[0] || idSet.has(row[0])) continue;
+                    const expanded = expandCompactSeedRow(row, templates);
+                    if (expanded) {
+                        SEED_SHOPS.push(expanded);
+                        idSet.add(expanded.id);
+                        added += 1;
+                    }
+                }
+                return added;
+            }
 
             function normalizeSeedShopOnce(s) {
                 if (!s || s.__normReady) return s;
@@ -3494,6 +3526,8 @@
                     lastConfirmedAt: Util.formatDisplayDate(createdAt),
                     reportCount: 1,
                     __normReady: true,
+                    __tplKey: ck,
+                    __isPureSeed: true,
                     menus: [
                         {
                             id: menuId,
@@ -3530,58 +3564,176 @@
                 };
             }
 
-            function ensureSeedJsonLoaded() {
-                if (seedJsonDone) return Promise.resolve(false);
-                if (seedJsonPromise) return seedJsonPromise;
+            function isAllRegionsLoaded() {
+                if (legacySeedDone) return true;
+                if (seedIndexData && Array.isArray(seedIndexData.regions)) {
+                    return loadedRegionIds.size >= seedIndexData.regions.length;
+                }
+                return false;
+            }
 
-                seedJsonPromise = (async function () {
+            function ensureSeedIndexLoaded() {
+                if (seedIndexData) return Promise.resolve(seedIndexData);
+                if (legacySeedMode) return Promise.resolve(null);
+                if (seedIndexPromise) return seedIndexPromise;
+
+                seedIndexPromise = (async function () {
+                    try {
+                        const res = await fetch('./seed-index.json');
+                        if (!res.ok) {
+                            legacySeedMode = true;
+                            return null;
+                        }
+                        const payload = await res.json();
+                        if (payload && payload.v === 3 && Array.isArray(payload.regions) && payload.templates) {
+                            seedIndexData = payload;
+                            window.__sukimapSeedIndex = payload;
+                            return payload;
+                        }
+                        legacySeedMode = true;
+                        return null;
+                    } catch (err) {
+                        legacySeedMode = true;
+                        return null;
+                    }
+                })();
+                return seedIndexPromise;
+            }
+
+            function ensureLegacySeedLoaded() {
+                if (legacySeedDone) return Promise.resolve(false);
+                if (legacySeedPromise) return legacySeedPromise;
+
+                legacySeedPromise = (async function () {
                     try {
                         const res = await fetch('./seed-shops.json');
                         if (!res.ok) {
                             console.warn('seed-shops.json HTTP ' + res.status);
-                            seedJsonDone = true;
+                            legacySeedDone = true;
                             return false;
                         }
                         const payload = await res.json();
-                        const existingIds = new Set();
-                        for (let i = 0; i < SEED_SHOPS.length; i++) {
-                            existingIds.add(SEED_SHOPS[i].id);
-                        }
-
                         let added = 0;
                         if (payload && payload.v === 2 && Array.isArray(payload.shops)) {
-                            const templates = payload.templates || {};
-                            for (let i = 0; i < payload.shops.length; i++) {
-                                const row = payload.shops[i];
-                                if (!row || !row[0] || existingIds.has(row[0])) continue;
-                                const expanded = expandCompactSeedRow(row, templates);
-                                if (expanded) {
-                                    SEED_SHOPS.push(expanded);
-                                    existingIds.add(expanded.id);
-                                    added += 1;
-                                }
-                            }
+                            added = appendCompactSeedRows(payload.shops, payload.templates || {});
                         } else if (Array.isArray(payload)) {
+                            const idSet = ensureSeedIdSet();
                             for (let i = 0; i < payload.length; i++) {
                                 const s = payload[i];
-                                if (s && s.id && !existingIds.has(s.id)) {
+                                if (s && s.id && !idSet.has(s.id)) {
                                     SEED_SHOPS.push(normalizeSeedShopOnce(s));
-                                    existingIds.add(s.id);
+                                    idSet.add(s.id);
                                     added += 1;
                                 }
                             }
                         }
-                        seedJsonDone = true;
+                        legacySeedDone = true;
                         window.__sukimapSeedJsonLoaded = true;
                         return added > 0;
                     } catch (err) {
                         console.warn('seed-shops.json load skipped:', err);
-                        seedJsonDone = true;
+                        legacySeedDone = true;
                         return false;
                     }
                 })();
+                return legacySeedPromise;
+            }
 
-                return seedJsonPromise;
+            function regionsOverlappingBounds(bounds, padDeg) {
+                if (!seedIndexData || !Array.isArray(seedIndexData.regions) || !bounds) return [];
+                const pad = typeof padDeg === 'number' ? padDeg : 0.15;
+                const s = bounds.south - pad;
+                const n = bounds.north + pad;
+                const w = bounds.west - pad;
+                const e = bounds.east + pad;
+                return seedIndexData.regions.filter(function (reg) {
+                    const b = reg.bbox;
+                    if (!Array.isArray(b) || b.length < 4) return true;
+                    return b[0] <= n && b[2] >= s && b[1] <= e && b[3] >= w;
+                });
+            }
+
+            function hasUnloadedRegionsForBounds(bounds) {
+                if (isAllRegionsLoaded()) return false;
+                if (legacySeedMode) return !legacySeedDone;
+                if (!seedIndexData) return true;
+                const targets = bounds ? regionsOverlappingBounds(bounds, 0.15) : seedIndexData.regions;
+                return targets.some(function (reg) { return !loadedRegionIds.has(reg.id); });
+            }
+
+            function loadRegionByMeta(reg) {
+                if (!reg || !reg.id || !reg.file) return Promise.resolve(false);
+                if (loadedRegionIds.has(reg.id)) return Promise.resolve(false);
+                if (regionLoadPromises.has(reg.id)) return regionLoadPromises.get(reg.id);
+
+                const p = (async function () {
+                    try {
+                        const res = await fetch('./' + reg.file);
+                        if (!res.ok) {
+                            console.warn(reg.file + ' HTTP ' + res.status);
+                            return false;
+                        }
+                        const payload = await res.json();
+                        let added = 0;
+                        if (payload && Array.isArray(payload.shops)) {
+                            added = appendCompactSeedRows(payload.shops, (seedIndexData && seedIndexData.templates) || {});
+                        }
+                        loadedRegionIds.add(reg.id);
+                        if (isAllRegionsLoaded()) window.__sukimapSeedJsonLoaded = true;
+                        return added > 0;
+                    } catch (err) {
+                        console.warn(reg.file + ' load skipped:', err);
+                        return false;
+                    } finally {
+                        regionLoadPromises.delete(reg.id);
+                    }
+                })();
+                regionLoadPromises.set(reg.id, p);
+                return p;
+            }
+
+            async function ensureRegionsForBounds(bounds) {
+                const idx = await ensureSeedIndexLoaded();
+                if (!idx) return ensureLegacySeedLoaded();
+                const targets = bounds ? regionsOverlappingBounds(bounds, 0.15) : idx.regions;
+                const unloaded = targets.filter(function (reg) { return !loadedRegionIds.has(reg.id); });
+                if (unloaded.length === 0) return false;
+                const results = await Promise.all(unloaded.map(loadRegionByMeta));
+                return results.some(Boolean);
+            }
+
+            function ensureRegionsForPoint(lat, lng) {
+                if (typeof lat !== 'number' || typeof lng !== 'number') return Promise.resolve(false);
+                return ensureRegionsForBounds({
+                    south: lat - 0.35,
+                    north: lat + 0.35,
+                    west: lng - 0.35,
+                    east: lng + 0.35
+                });
+            }
+
+            async function ensureAllSeedRegionsLoaded() {
+                const idx = await ensureSeedIndexLoaded();
+                if (!idx) return ensureLegacySeedLoaded();
+                const unloaded = idx.regions.filter(function (reg) { return !loadedRegionIds.has(reg.id); });
+                if (unloaded.length === 0) return false;
+                const results = await Promise.all(unloaded.map(loadRegionByMeta));
+                return results.some(Boolean);
+            }
+
+            function ensureSeedJsonLoaded() {
+                return ensureAllSeedRegionsLoaded();
+            }
+
+            function getSeedIndexMeta() {
+                if (!seedIndexData) return null;
+                return {
+                    totalShops: seedIndexData.totalShops || 0,
+                    chainTotals: seedIndexData.chainTotals || {},
+                    loadedRegions: loadedRegionIds.size,
+                    totalRegions: Array.isArray(seedIndexData.regions) ? seedIndexData.regions.length : 0,
+                    allLoaded: isAllRegionsLoaded()
+                };
             }
 
             function buildHydratedShops(db, currentUid) {
@@ -3725,6 +3877,7 @@
                     });
 
                     result.push(Object.assign({}, seed, {
+                        __isPureSeed: false,
                         menus: mergedMenus,
                         lastConfirmedAt: latestIso ? Util.formatDisplayDate(latestIso) : seed.lastConfirmedAt,
                         reportCount: totalReportCount
@@ -3736,6 +3889,13 @@
 
             return {
                 ensureSeedJsonLoaded: ensureSeedJsonLoaded,
+                ensureSeedIndexLoaded: ensureSeedIndexLoaded,
+                ensureRegionsForBounds: ensureRegionsForBounds,
+                ensureRegionsForPoint: ensureRegionsForPoint,
+                ensureAllSeedRegionsLoaded: ensureAllSeedRegionsLoaded,
+                hasUnloadedRegionsForBounds: hasUnloadedRegionsForBounds,
+                isAllRegionsLoaded: isAllRegionsLoaded,
+                getSeedIndexMeta: getSeedIndexMeta,
                 listShops: async function (options) {
                     const opts = options || {};
                     if (!opts.skipExternalSeed) {
@@ -4754,8 +4914,17 @@
                     }
                 });
 
-                // 地図移動終了 → 「このエリアを再検索」ボタン表示
+                // 地図移動終了 → 未取得地域の自動読込 ＋「このエリアを再検索」ボタン表示
                 map.on('moveend', function () {
+                    const b = map ? map.getBounds() : null;
+                    if (b) {
+                        const rect = { south: b.getSouth(), north: b.getNorth(), west: b.getWest(), east: b.getEast() };
+                        if (ShopRepository.hasUnloadedRegionsForBounds(rect)) {
+                            requestRegionLoad(function () {
+                                return ShopRepository.ensureRegionsForBounds(rect);
+                            }, 'エリア読込中...');
+                        }
+                    }
                     if (suppressNextMoveEnd) {
                         suppressNextMoveEnd = false;
                         return;
@@ -5206,7 +5375,29 @@
             return true;
         }
 
-        function evaluateShop(shop, targetDislikes) {
+        function evaluateShop(shop, targetDislikes, tplCache) {
+            const cacheKey = (tplCache && shop && shop.__isPureSeed && shop.__tplKey) ? shop.__tplKey : '';
+            if (cacheKey && tplCache.has(cacheKey)) {
+                const c = tplCache.get(cacheKey);
+                const distKm = (AppState.userCoords && typeof shop.lat === 'number' && typeof shop.lng === 'number')
+                    ? Util.calcDistanceKm(AppState.userCoords.lat, AppState.userCoords.lng, shop.lat, shop.lng)
+                    : null;
+                const m0 = (shop.menus && shop.menus.length > 0) ? shop.menus[0] : null;
+                const cachedMenus = (m0 && c.menuTemplate) ? [Object.assign({}, c.menuTemplate, { menu: m0 })] : [];
+                return {
+                    shop: shop,
+                    overallStatus: c.overallStatus,
+                    overallReasons: c.overallReasons,
+                    passesOtherFilters: true,
+                    menuEvals: cachedMenus,
+                    shopWarnings: c.shopWarnings,
+                    shopPositives: c.shopPositives,
+                    distanceKm: distKm,
+                    totalReports: c.totalReports,
+                    hasConflict: c.hasConflict,
+                    lastConfirmedAt: shop.lastConfirmedAt || ''
+                };
+            }
             const dislikeIds = Object.keys(targetDislikes);
             const effectiveSpiceLimit = AppState.activeFilter.useMyProfile
                 ? Math.min(AppState.activeFilter.maxSpice, AppState.userProfile.spiceLimit)
@@ -5314,14 +5505,27 @@
             const totalReports = menuEvals.reduce(function (sum, me) { return sum + me.agg.reports.length; }, 0);
             const hasConflict = menuEvals.some(function (me) { return me.agg.hasAnyConflict; });
 
+            const dedupWarnings = shopWarnings.filter(function (v, i, a) { return a.indexOf(v) === i; });
+            const dedupPositives = shopPositives.filter(function (v, i, a) { return a.indexOf(v) === i; });
+            if (cacheKey) {
+                tplCache.set(cacheKey, {
+                    overallStatus: overallStatus,
+                    overallReasons: overallReasons,
+                    shopWarnings: dedupWarnings,
+                    shopPositives: dedupPositives,
+                    totalReports: totalReports,
+                    hasConflict: hasConflict,
+                    menuTemplate: menuEvals.length > 0 ? menuEvals[0] : null
+                });
+            }
             return {
                 shop: shop,
                 overallStatus: overallStatus,
                 overallReasons: overallReasons,
                 passesOtherFilters: passesShopBaseFilters(shop),
                 menuEvals: menuEvals,
-                shopWarnings: shopWarnings.filter(function (v, i, a) { return a.indexOf(v) === i; }),
-                shopPositives: shopPositives.filter(function (v, i, a) { return a.indexOf(v) === i; }),
+                shopWarnings: dedupWarnings,
+                shopPositives: dedupPositives,
                 distanceKm: distanceKm,
                 totalReports: totalReports,
                 hasConflict: hasConflict,
@@ -5429,7 +5633,35 @@
             };
         }
 
-        function evaluateShopForGroup(shop, participants, matchType) {
+        function evaluateShopForGroup(shop, participants, matchType, tplCache) {
+            const cacheKey = (tplCache && shop && shop.__isPureSeed && shop.__tplKey) ? (shop.__tplKey + '|' + matchType) : '';
+            if (cacheKey && tplCache.has(cacheKey)) {
+                const c = tplCache.get(cacheKey);
+                const distKm = (AppState.userCoords && typeof shop.lat === 'number' && typeof shop.lng === 'number')
+                    ? Util.calcDistanceKm(AppState.userCoords.lat, AppState.userCoords.lng, shop.lat, shop.lng)
+                    : null;
+                const m0 = (shop.menus && shop.menus.length > 0) ? shop.menus[0] : null;
+                const assigns = m0
+                    ? c.participantAssignments.map(function (pa) { return Object.assign({}, pa, { menu: m0 }); })
+                    : c.participantAssignments;
+                const mge0 = (m0 && c.menuGroupEvalTemplate)
+                    ? [Object.assign({}, c.menuGroupEvalTemplate, { shop: shop, menu: m0, participantResults: assigns })]
+                    : [];
+                return {
+                    shop: shop,
+                    matchType: matchType,
+                    groupStatus: c.groupStatus,
+                    summaryHeadline: c.summaryHeadline,
+                    participantAssignments: assigns,
+                    menuGroupEvals: mge0,
+                    bestSharedMenuEval: mge0.length > 0 ? mge0[0] : null,
+                    passesOtherFilters: true,
+                    distanceKm: distKm,
+                    totalReports: c.totalReports,
+                    hasConflict: c.hasConflict,
+                    lastConfirmedAt: shop.lastConfirmedAt || ''
+                };
+            }
             const menus = Array.isArray(shop.menus) ? shop.menus : [];
             const menuGroupEvals = menus.map(function (m) {
                 return evaluateMenuForGroup(shop, m, participants);
@@ -5527,6 +5759,16 @@
             const hasConflict = menuGroupEvals.some(function (me) { return me.agg.hasAnyConflict; });
             const distanceKm = (AppState.userCoords && typeof shop.lat === 'number' && typeof shop.lng === 'number') ? Util.calcDistanceKm(AppState.userCoords.lat, 	  	    AppState.userCoords.lng, shop.lat, shop.lng) : null;
 
+            if (cacheKey) {
+                tplCache.set(cacheKey, {
+                    groupStatus: groupStatus,
+                    summaryHeadline: summaryHeadline,
+                    participantAssignments: participantAssignments,
+                    menuGroupEvalTemplate: menuGroupEvals.length > 0 ? menuGroupEvals[0] : null,
+                    totalReports: totalReports,
+                    hasConflict: hasConflict
+                });
+            }
             return {
                 shop: shop,
                 matchType: matchType,
@@ -5936,10 +6178,11 @@
                 return;
             }
 
+            const soloTplCache = new Map();
             const evaluated = AppState.shops
                 .filter(passesShopBaseFilters)
                 .map(function (s) {
-                    const ev = evaluateShop(s, targetDislikes);
+                    const ev = evaluateShop(s, targetDislikes, soloTplCache);
                     ev.refDistKm = calcRefDistanceKm(s, refPt);
                     return ev;
                 });
@@ -6106,10 +6349,11 @@
             const container = document.getElementById('shopListContainer');
             const countEl = document.getElementById('resultCount');
 
+            const groupTplCache = new Map();
             const groupShopEvals = AppState.shops
                 .filter(passesShopBaseFilters)
                 .map(function (s) {
-                    const gev = evaluateShopForGroup(s, participants, matchType);
+                    const gev = evaluateShopForGroup(s, participants, matchType, groupTplCache);
                     gev.refDistKm = calcRefDistanceKm(s, refPt);
                     return gev;
                 });
@@ -7841,7 +8085,16 @@
             if (shopMatch) {
                 try {
                     const shopId = decodeURIComponent(shopMatch[1]);
-                    openShopDetail(shopId, null, { skipHashUpdate: true });
+                    const exists = AppState.shops.some(function (s) { return s.id === shopId || s.slug === shopId; });
+                    if (exists) {
+                        openShopDetail(shopId, null, { skipHashUpdate: true });
+                    } else if (!ShopRepository.isAllRegionsLoaded()) {
+                        requestRegionLoad(function () {
+                            return ShopRepository.ensureAllSeedRegionsLoaded();
+                        }, '店舗データ読込中...').then(function () {
+                            openShopDetail(shopId, null, { skipHashUpdate: true });
+                        });
+                    }
                 } catch (e) {}
             }
         }
@@ -8497,6 +8750,11 @@
             const areaWrap = document.getElementById('searchThisAreaWrap');
             if (areaWrap) areaWrap.classList.add('hidden');
             renderShops();
+            if (ShopRepository.hasUnloadedRegionsForBounds(b)) {
+                requestRegionLoad(function () {
+                    return ShopRepository.ensureRegionsForBounds(b);
+                }, 'エリア読込中...');
+            }
             showToast('表示中のエリアで絞り込みました', 'info');
         }
 
@@ -8514,6 +8772,9 @@
                 const sortEl = document.getElementById('sortSelect');
                 if (sortEl) sortEl.value = 'distance';
                 renderShops();
+                requestRegionLoad(function () {
+                    return ShopRepository.ensureRegionsForPoint(lat, lng);
+                }, '現在地周辺読込中...');
 
                 btn.innerHTML = '<i data-lucide="locate-fixed" class="w-4 h-4 text-blue-600" aria-hidden="true"></i><span>現在地</span>';
                 safeCreateIcons();
@@ -8652,6 +8913,18 @@
                     grp.repShop = s;
                     grp.category = s.category || grp.category;
                 }
+            }
+
+            // 全国合計件数をseed-index.jsonから反映（全地域未読込でも正確な全国店舗数を表示）
+            const idxMeta = ShopRepository.getSeedIndexMeta();
+            if (idxMeta && idxMeta.chainTotals) {
+                Object.keys(idxMeta.chainTotals).forEach(function (ck) {
+                    const grp = brandMap.get(ck);
+                    const natCnt = Number(idxMeta.chainTotals[ck] || 0);
+                    if (grp && natCnt > grp.count) {
+                        grp.count = natCnt;
+                    }
+                });
             }
 
             const isGroup = AppState.searchPartyMode === 'group';
@@ -9238,6 +9511,11 @@
                 AppState._searchDebounceTimer = setTimeout(function () {
                     AppState._searchDebounceTimer = null;
                     renderShops();
+                    if (val.trim().length >= 1 && !AppState.activeFilter.areaBounds && !ShopRepository.isAllRegionsLoaded()) {
+                        requestRegionLoad(function () {
+                            return ShopRepository.ensureAllSeedRegionsLoaded();
+                        }, '全国検索中...');
+                    }
                 }, 180);
             };
             if (deskSearch) deskSearch.addEventListener('input', function (e) { onSearchInput(e.target.value); });
@@ -9296,6 +9574,11 @@
                         const curVal = postTargetShop ? postTargetShop.value : '';
                         populatePostTargetShops(curVal, qVal);
                         onPostTargetShopChange();
+                        if (qVal.trim().length >= 1 && !ShopRepository.isAllRegionsLoaded()) {
+                            requestRegionLoad(function () {
+                                return ShopRepository.ensureAllSeedRegionsLoaded();
+                            }, '全国店舗読込中...');
+                        }
                     }, 160);
                 });
             }
@@ -9318,6 +9601,42 @@
                     trapFocusInTopModal(e);
                 }
             });
+        }
+
+        // --- 地域シードのオンデマンド読込＆画面同期 ---
+        let _regionLoadActiveCount = 0;
+        async function requestRegionLoad(loaderFn, badgeText) {
+            const seedBadge = document.getElementById('seedLoadingBadge');
+            _regionLoadActiveCount += 1;
+            if (seedBadge) {
+                seedBadge.textContent = badgeText || 'エリア読込中...';
+                seedBadge.classList.remove('hidden');
+            }
+            try {
+                const hasNew = await loaderFn();
+                if (hasNew) {
+                    AppState.shops = await ShopRepository.listShops({ skipExternalSeed: true });
+                    updateMyPostsCountUI();
+                    renderShops();
+                    const chainsModal = document.getElementById('chainsModal');
+                    if (chainsModal && !chainsModal.classList.contains('hidden')) renderChainsModalList();
+                    const postModal = document.getElementById('postModal');
+                    if (postModal && !postModal.classList.contains('hidden') && AppState.currentPostMode !== 'new_shop') {
+                        const sInp = document.getElementById('postTargetShopSearch');
+                        const sel = document.getElementById('postTargetShopId');
+                        populatePostTargetShops(sel ? sel.value : '', sInp ? sInp.value : '');
+                    }
+                }
+                return hasNew;
+            } catch (err) {
+                console.warn('Regional seed load error:', err);
+                return false;
+            } finally {
+                _regionLoadActiveCount = Math.max(0, _regionLoadActiveCount - 1);
+                if (_regionLoadActiveCount === 0 && seedBadge) {
+                    seedBadge.classList.add('hidden');
+                }
+            }
         }
 
         // --- アプリケーション起動 ---
@@ -9385,19 +9704,27 @@
             handleHashRoute();
             window.addEventListener('hashchange', handleHashRoute);
 
-            // 全国チェーンデータをバックグラウンド読込（初回画面表示を止めない）
-            const seedBadge = document.getElementById('seedLoadingBadge');
-            if (seedBadge) seedBadge.classList.remove('hidden');
-            ShopRepository.ensureSeedJsonLoaded().then(async function (hasNew) {
-                if (hasNew) {
-                    AppState.shops = await ShopRepository.listShops({ skipExternalSeed: true });
-                    updateMyPostsCountUI();
-                    renderShops();
+            // 初期表示エリア（関東など表示中マップ範囲）の地域データだけを先読み（軽快起動＋移動時に他地域を自動読込）
+            const initBounds = MapController.getBounds() || {
+                south: CONFIG.MAP.defaultCenter.lat - 0.25,
+                north: CONFIG.MAP.defaultCenter.lat + 0.25,
+                west: CONFIG.MAP.defaultCenter.lng - 0.30,
+                east: CONFIG.MAP.defaultCenter.lng + 0.30
+            };
+            requestRegionLoad(function () {
+                return ShopRepository.ensureRegionsForBounds(initBounds);
+            }, '周辺データ読込中...').then(function () {
+                // 保存済みお気に入りの中に未読込地域の店舗が含まれる場合だけ全地域を補完
+                const favs = Array.isArray(AppState.userProfile.favorites) ? AppState.userProfile.favorites : [];
+                if (favs.length > 0 && !ShopRepository.isAllRegionsLoaded()) {
+                    const loadedSet = new Set(AppState.shops.map(function (s) { return s.id; }));
+                    const hasMissingFav = favs.some(function (fid) { return !loadedSet.has(fid); });
+                    if (hasMissingFav) {
+                        requestRegionLoad(function () {
+                            return ShopRepository.ensureAllSeedRegionsLoaded();
+                        }, '保存店舗読込中...');
+                    }
                 }
-            }).catch(function (err) {
-                console.warn('Background seed load error:', err);
-            }).finally(function () {
-                if (seedBadge) seedBadge.classList.add('hidden');
             });
         }
 
