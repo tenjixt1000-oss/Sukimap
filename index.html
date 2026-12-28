@@ -1034,11 +1034,16 @@
                         </div>
                     </div>
 
-                    <!-- 食材ステータス追加 -->
+                    <!-- 食材ステータス追加（定番チップ1タップ連打＋全88食材プルダウン） -->
                     <div class="bg-white/90 border border-indigo-100 rounded-xl p-3 space-y-2.5">
-                        <label for="postIngSelect" class="block text-xs font-semibold text-slate-800">確認できた食材の回避ステータスを追加</label>
-                        <div class="flex flex-col sm:flex-row gap-2">
-                            <select id="postIngSelect" aria-label="食材を選択" class="flex-1 px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-xl outline-none"></select>
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <label for="postIngSelect" class="block text-xs font-semibold text-slate-800">確認できた食材の回避ステータスを追加</label>
+                            <span class="text-[10px] text-slate-500">下の状態を選んで定番食材を1タップ連打できます</span>
+                        </div>
+                        <div id="postQuickStatusBar" class="flex flex-wrap gap-1" role="group" aria-label="クイック入力ステータス切替"></div>
+                        <div id="postQuickIngGrid" class="flex flex-wrap gap-1.5"></div>
+                        <div class="pt-1 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
+                            <select id="postIngSelect" aria-label="その他の食材を選択" class="flex-1 px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-xl outline-none"></select>
                             <select id="postIngStatus" aria-label="回避ステータスを選択" class="flex-1 px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-xl outline-none">
                                 <option value="none">なし（元々不使用）</option>
                                 <option value="removable_100">抜き指定可（用紙・パネル等で選択可）</option>
@@ -3527,11 +3532,88 @@
                 const createdAt = tpl.createdAt || '2026-12-22';
                 const createdIso = createdAt.length === 10 ? (createdAt + 'T00:00:00.000Z') : Util.toIsoString(createdAt);
                 const shopIngs = tpl.shopIngredients || {};
-                const menuId = 'm_' + id;
-                const repId = 'r_' + id;
                 const slug = Util.slugifyShopId(id);
+                const dispDate = Util.formatDisplayDate(createdAt);
+                let expandedMenus = [];
 
-                const hasDefaultMenu = !tpl.noDefaultMenu;
+                if (Array.isArray(tpl.menus) && tpl.menus.length > 0) {
+                    expandedMenus = tpl.menus.map(function (tm, mIdx) {
+                        const mName = (tm && tm.name) ? String(tm.name) : ('定番メニュー' + (mIdx + 1));
+                        const mId = (mIdx === 0) ? ('m_' + id) : ('m_' + id + '_' + mIdx);
+                        const rId = (mIdx === 0) ? ('r_' + id) : ('r_' + id + '_' + mIdx);
+                        const mIngs = (tm && tm.ingredients && typeof tm.ingredients === 'object') ? tm.ingredients : shopIngs;
+                        const mSpice = (tm && tm.spiceLevel !== undefined) ? tm.spiceLevel : ((tpl.reportSpiceLevel !== undefined) ? tpl.reportSpiceLevel : null);
+                        const mMemo = (tm && typeof tm.memo === 'string') ? tm.memo : '';
+                        return {
+                            id: mId,
+                            shopId: id,
+                            name: mName,
+                            authorUid: 'seed',
+                            ownerUid: 'seed',
+                            status: 'published',
+                            createdAt: createdIso,
+                            updatedAt: createdIso,
+                            lastConfirmedAt: dispDate,
+                            reportCount: 1,
+                            reports: [
+                                {
+                                    id: rId,
+                                    shopId: id,
+                                    menuId: mId,
+                                    spiceLevel: mSpice,
+                                    ingredients: mIngs,
+                                    memo: mMemo,
+                                    photos: [],
+                                    author: '初期データ',
+                                    authorUid: 'seed',
+                                    ownerUid: 'seed',
+                                    status: 'published',
+                                    likes: 0,
+                                    createdAt: dispDate,
+                                    createdAtIso: createdIso,
+                                    updatedAt: createdIso
+                                }
+                            ]
+                        };
+                    });
+                } else if (!tpl.noDefaultMenu) {
+                    const menuId = 'm_' + id;
+                    const repId = 'r_' + id;
+                    expandedMenus = [
+                        {
+                            id: menuId,
+                            shopId: id,
+                            name: tpl.menuName || '定番メニュー',
+                            authorUid: 'seed',
+                            ownerUid: 'seed',
+                            status: 'published',
+                            createdAt: createdIso,
+                            updatedAt: createdIso,
+                            lastConfirmedAt: dispDate,
+                            reportCount: 1,
+                            reports: [
+                                {
+                                    id: repId,
+                                    shopId: id,
+                                    menuId: menuId,
+                                    spiceLevel: (tpl.reportSpiceLevel !== undefined) ? tpl.reportSpiceLevel : null,
+                                    ingredients: shopIngs,
+                                    memo: '',
+                                    photos: [],
+                                    author: '初期データ',
+                                    authorUid: 'seed',
+                                    ownerUid: 'seed',
+                                    status: 'published',
+                                    likes: 0,
+                                    createdAt: dispDate,
+                                    createdAtIso: createdIso,
+                                    updatedAt: createdIso
+                                }
+                            ]
+                        }
+                    ];
+                }
+
                 return {
                     id: id,
                     slug: slug,
@@ -3554,45 +3636,13 @@
                     status: 'published',
                     createdAt: createdIso,
                     updatedAt: createdIso,
-                    lastConfirmedAt: hasDefaultMenu ? Util.formatDisplayDate(createdAt) : '',
-                    reportCount: hasDefaultMenu ? 1 : 0,
+                    lastConfirmedAt: expandedMenus.length > 0 ? dispDate : '',
+                    reportCount: expandedMenus.length,
                     __normReady: true,
                     __tplKey: ck,
                     __brandLabel: tpl.brandLabel || '',
                     __isPureSeed: true,
-                    menus: hasDefaultMenu ? [
-                        {
-                            id: menuId,
-                            shopId: id,
-                            name: tpl.menuName || '定番メニュー',
-                            authorUid: 'seed',
-                            ownerUid: 'seed',
-                            status: 'published',
-                            createdAt: createdIso,
-                            updatedAt: createdIso,
-                            lastConfirmedAt: Util.formatDisplayDate(createdAt),
-                            reportCount: 1,
-                            reports: [
-                                {
-                                    id: repId,
-                                    shopId: id,
-                                    menuId: menuId,
-                                    spiceLevel: (tpl.reportSpiceLevel !== undefined) ? tpl.reportSpiceLevel : null,
-                                    ingredients: shopIngs,
-                                    memo: '',
-                                    photos: [],
-                                    author: '初期データ',
-                                    authorUid: 'seed',
-                                    ownerUid: 'seed',
-                                    status: 'published',
-                                    likes: 0,
-                                    createdAt: Util.formatDisplayDate(createdAt),
-                                    createdAtIso: createdIso,
-                                    updatedAt: createdIso
-                                }
-                            ]
-                        }
-                    ] : []
+                    menus: expandedMenus
                 };
             }
 
@@ -4496,6 +4546,7 @@
             tempFilterMaxSpice: 4,
             tempProfileDislikes: {},
             postIngredientRules: {},
+            postQuickStatus: 'none',
             postDraftPhotos: [],
             currentPostMode: 'new_shop',
             postPickedCoords: null,
@@ -5415,8 +5466,12 @@
                 const distKm = (AppState.userCoords && typeof shop.lat === 'number' && typeof shop.lng === 'number')
                     ? Util.calcDistanceKm(AppState.userCoords.lat, AppState.userCoords.lng, shop.lat, shop.lng)
                     : null;
-                const m0 = (shop.menus && shop.menus.length > 0) ? shop.menus[0] : null;
-                const cachedMenus = (m0 && c.menuTemplate) ? [Object.assign({}, c.menuTemplate, { menu: m0 })] : [];
+                const cachedMenus = (Array.isArray(shop.menus) && Array.isArray(c.menuTemplates))
+                    ? shop.menus.map(function (m, mIdx) {
+                        const tmpl = c.menuTemplates[mIdx];
+                        return tmpl ? Object.assign({}, tmpl, { menu: m }) : null;
+                    }).filter(Boolean)
+                    : [];
                 return {
                     shop: shop,
                     overallStatus: c.overallStatus,
@@ -5548,7 +5603,7 @@
                     shopPositives: dedupPositives,
                     totalReports: totalReports,
                     hasConflict: hasConflict,
-                    menuTemplate: menuEvals.length > 0 ? menuEvals[0] : null
+                    menuTemplates: menuEvals
                 });
             }
             return {
@@ -5673,21 +5728,30 @@
                 const distKm = (AppState.userCoords && typeof shop.lat === 'number' && typeof shop.lng === 'number')
                     ? Util.calcDistanceKm(AppState.userCoords.lat, AppState.userCoords.lng, shop.lat, shop.lng)
                     : null;
-                const m0 = (shop.menus && shop.menus.length > 0) ? shop.menus[0] : null;
-                const assigns = m0
-                    ? c.participantAssignments.map(function (pa) { return Object.assign({}, pa, { menu: m0 }); })
-                    : c.participantAssignments;
-                const mge0 = (m0 && c.menuGroupEvalTemplate)
-                    ? [Object.assign({}, c.menuGroupEvalTemplate, { shop: shop, menu: m0, participantResults: assigns })]
+                const sMenus = Array.isArray(shop.menus) ? shop.menus : [];
+                const assigns = c.participantAssignments.map(function (pa) {
+                    const mappedMenu = (typeof pa._menuIdx === 'number' && pa._menuIdx >= 0) ? (sMenus[pa._menuIdx] || null) : null;
+                    return Object.assign({}, pa, { menu: mappedMenu });
+                });
+                const mges = Array.isArray(c.menuGroupEvalTemplates)
+                    ? sMenus.map(function (m, mIdx) {
+                        const tmpl = c.menuGroupEvalTemplates[mIdx];
+                        if (!tmpl) return null;
+                        const prs = (tmpl.participantResults || []).map(function (pr) { return Object.assign({}, pr, { menu: m }); });
+                        return Object.assign({}, tmpl, { shop: shop, menu: m, participantResults: prs });
+                    }).filter(Boolean)
                     : [];
+                const bestShared = (typeof c.bestSharedMenuIdx === 'number' && c.bestSharedMenuIdx >= 0 && mges[c.bestSharedMenuIdx])
+                    ? mges[c.bestSharedMenuIdx]
+                    : null;
                 return {
                     shop: shop,
                     matchType: matchType,
                     groupStatus: c.groupStatus,
                     summaryHeadline: c.summaryHeadline,
                     participantAssignments: assigns,
-                    menuGroupEvals: mge0,
-                    bestSharedMenuEval: mge0.length > 0 ? mge0[0] : null,
+                    menuGroupEvals: mges,
+                    bestSharedMenuEval: bestShared,
                     passesOtherFilters: true,
                     distanceKm: distKm,
                     totalReports: c.totalReports,
@@ -5793,11 +5857,16 @@
             const distanceKm = (AppState.userCoords && typeof shop.lat === 'number' && typeof shop.lng === 'number') ? Util.calcDistanceKm(AppState.userCoords.lat, 	  	    AppState.userCoords.lng, shop.lat, shop.lng) : null;
 
             if (cacheKey) {
+                const indexedAssigns = participantAssignments.map(function (pa) {
+                    return Object.assign({}, pa, { _menuIdx: pa.menu ? menus.indexOf(pa.menu) : -1 });
+                });
+                const bestIdx = bestSharedMenuEval ? menuGroupEvals.indexOf(bestSharedMenuEval) : -1;
                 tplCache.set(cacheKey, {
                     groupStatus: groupStatus,
                     summaryHeadline: summaryHeadline,
-                    participantAssignments: participantAssignments,
-                    menuGroupEvalTemplate: menuGroupEvals.length > 0 ? menuGroupEvals[0] : null,
+                    participantAssignments: indexedAssigns,
+                    menuGroupEvalTemplates: menuGroupEvals,
+                    bestSharedMenuIdx: bestIdx,
                     totalReports: totalReports,
                     hasConflict: hasConflict
                 });
@@ -8245,6 +8314,7 @@
 
             AppState.currentPostMode = (mode === 'add_menu' || mode === 'add_report') ? mode : 'new_shop';
             AppState.postIngredientRules = {};
+            AppState.postQuickStatus = 'none';
             AppState.postDraftPhotos = [];
             renderPostIngredientRules();
             renderPostPhotoPreviews();
@@ -8421,6 +8491,62 @@
             }
         }
 
+        const POST_QUICK_ING_IDS = [
+            'onion', 'green_onion', 'garlic', 'ginger', 'pickled_ginger', 'wasabi',
+            'tomato', 'mushroom', 'lettuce', 'cabbage', 'carrot', 'pickles',
+            'mayo', 'ketchup', 'cheese', 'egg', 'raw_fish', 'veg_sauce'
+        ];
+
+        const POST_QUICK_STATUS_KEYS = ['none', 'removable_100', 'separate', 'removable', 'trace_risk', 'impossible'];
+
+        function setPostQuickStatus(stKey) {
+            if (!AVOID_STATUS[stKey]) return;
+            AppState.postQuickStatus = stKey;
+            const sel = document.getElementById('postIngStatus');
+            if (sel) sel.value = stKey;
+            renderPostQuickPicker();
+        }
+
+        function togglePostQuickIngredient(ingId) {
+            if (!INGREDIENT_MAP[ingId]) return;
+            const stKey = AppState.postQuickStatus || 'none';
+            if (AppState.postIngredientRules[ingId] === stKey) {
+                delete AppState.postIngredientRules[ingId];
+            } else {
+                AppState.postIngredientRules[ingId] = stKey;
+            }
+            renderPostIngredientRules();
+        }
+
+        function renderPostQuickPicker() {
+            const bar = document.getElementById('postQuickStatusBar');
+            const grid = document.getElementById('postQuickIngGrid');
+            const cur = AppState.postQuickStatus || 'none';
+            if (bar) {
+                bar.innerHTML = POST_QUICK_STATUS_KEYS.map(function (k) {
+                    const st = AVOID_STATUS[k];
+                    const active = k === cur;
+                    return '<button type="button" data-action="set-post-quick-status" data-status="' + k + '" aria-pressed="' + (active ? 'true' : 'false') + '" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ' +
+                        (active ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : (st.badgeClass + ' hover:opacity-90')) + '">' +
+                        escapeHtml(st.short) + '</button>';
+                }).join('');
+            }
+            if (grid) {
+                grid.innerHTML = POST_QUICK_ING_IDS.map(function (ingId) {
+                    const item = INGREDIENT_MAP[ingId];
+                    if (!item) return '';
+                    const setSt = AppState.postIngredientRules[ingId];
+                    const stMeta = setSt ? AVOID_STATUS[setSt] : null;
+                    const shortName = ingId === 'veg_sauce' ? '野菜ソース' : item.name;
+                    return '<button type="button" data-action="toggle-post-quick-ing" data-ing-id="' + escapeHtml(ingId) + '" class="px-2 py-1 rounded-lg text-[11px] font-medium border transition inline-flex items-center gap-1 ' +
+                        (stMeta ? (stMeta.badgeClass + ' font-bold ring-1 ring-inset ring-black/10') : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50') + '">' +
+                        '<span>' + escapeHtml(shortName) + '</span>' +
+                        (stMeta ? '<span class="text-[9px] opacity-85">' + escapeHtml(stMeta.short) + '</span>' : '') +
+                        '</button>';
+                }).join('');
+            }
+        }
+
         function addPostIngredientRule() {
             const ingId = document.getElementById('postIngSelect').value;
             const status = document.getElementById('postIngStatus').value;
@@ -8435,6 +8561,7 @@
         }
 
         function renderPostIngredientRules() {
+            renderPostQuickPicker();
             const box = document.getElementById('postIngredientRulesList');
             const keys = Object.keys(AppState.postIngredientRules);
             if (keys.length === 0) {
@@ -9533,6 +9660,8 @@
                     case 'delete-shared-profile': confirmDeleteSharedProfile(trigger.dataset.spId); break;
                     case 'set-post-mode': setPostMode(trigger.dataset.mode); break;
                     case 'start-pick-location': startPickLocationMode(); break;
+                    case 'set-post-quick-status': setPostQuickStatus(trigger.dataset.status); break;
+                    case 'toggle-post-quick-ing': togglePostQuickIngredient(trigger.dataset.ingId); break;
                     case 'add-post-ingredient': addPostIngredientRule(); break;
                     case 'remove-post-ingredient': removePostIngredientRule(trigger.dataset.ingId); break;
                     case 'remove-post-photo': removePostPhoto(trigger.dataset.photoIndex); break;
