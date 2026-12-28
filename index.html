@@ -145,6 +145,92 @@
             box-shadow: 0 10px 22px -8px rgba(13, 148, 136, 0.22), 0 3px 8px rgba(79, 70, 229, 0.08);
         }
 
+        /* ポイント解放：背景カラーテーマ（全テーマで文字コントラストを維持） */
+        html[data-theme="sakura_peach"], body[data-theme="sakura_peach"] {
+            background-color: #FFF0F5;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(251, 182, 206, 0.48) 0px, transparent 52%),
+                radial-gradient(at 100% 0%, rgba(253, 186, 116, 0.36) 0px, transparent 54%),
+                radial-gradient(at 85% 100%, rgba(244, 114, 182, 0.24) 0px, transparent 55%),
+                linear-gradient(140deg, #FFF1F5 0%, #FFF5EB 52%, #FDF2F8 100%);
+        }
+        body[data-theme="sakura_peach"] #topAccentBar { background: linear-gradient(90deg, #EC4899, #FB7185, #F59E0B); }
+        body[data-theme="sakura_peach"] .glass-header { background: linear-gradient(95deg, rgba(255, 236, 244, 0.95) 0%, rgba(255, 245, 238, 0.94) 55%, rgba(253, 238, 247, 0.95) 100%); }
+        body[data-theme="sakura_peach"] .glass-bar { background: linear-gradient(90deg, rgba(255, 242, 247, 0.92) 0%, rgba(255, 247, 240, 0.92) 100%); }
+        body[data-theme="sakura_peach"] .list-panel-bg { background: linear-gradient(170deg, rgba(255, 234, 242, 0.84) 0%, rgba(255, 243, 236, 0.86) 52%, rgba(253, 235, 246, 0.84) 100%); }
+        body[data-theme="sakura_peach"] .sub-glass-strip { background: rgba(255, 248, 250, 0.88); }
+        body[data-theme="sakura_peach"] .modal-surface { background: linear-gradient(160deg, #FFF5F8 0%, #FFF9F5 55%, #FDF4FA 100%); }
+        body[data-theme="sakura_peach"] .modal-header-tint { background: linear-gradient(115deg, #FCE7F3 0%, #FFEDD5 55%, #FCE7F3 100%); }
+        body[data-theme="sakura_peach"] .modal-footer-tint { background: linear-gradient(90deg, rgba(255, 241, 247, 0.96) 0%, rgba(255, 246, 239, 0.96) 100%); }
+
+        html[data-theme="sunny_citrus"], body[data-theme="sunny_citrus"] {
+            background-color: #FFFBEB;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(253, 224, 71, 0.42) 0px, transparent 52%),
+                radial-gradient(at 100% 0%, rgba(251, 191, 36, 0.34) 0px, transparent 54%),
+                radial-gradient(at 85% 100%, rgba(253, 186, 116, 0.36) 0px, transparent 55%),
+                linear-gradient(140deg, #FEFCE8 0%, #FFF7ED 52%, #FFFBEB 100%);
+        }
+        body[data-theme="sunny_citrus"] #topAccentBar { background: linear-gradient(90deg, #F59E0B, #F97316, #EAB308); }
+        body[data-theme="sunny_citrus"] .glass-header { background: linear-gradient(95deg, rgba(254, 249, 223, 0.95) 0%, rgba(255, 246, 229, 0.94) 55%, rgba(254, 243, 199, 0.95) 100%); }
+        body[data-theme="sunny_citrus"] .glass-bar { background: linear-gradient(90deg, rgba(255, 250, 230, 0.92) 0%, rgba(255, 247, 234, 0.92) 100%); }
+        body[data-theme="sunny_citrus"] .list-panel-bg { background: linear-gradient(170deg, rgba(254, 248, 220, 0.84) 0%, rgba(255, 244, 226, 0.86) 52%, rgba(254, 243, 206, 0.84) 100%); }
+        body[data-theme="sunny_citrus"] .sub-glass-strip { background: rgba(255, 252, 240, 0.88); }
+        body[data-theme="sunny_citrus"] .modal-surface { background: linear-gradient(160deg, #FFFDF0 0%, #FFF9EE 55%, #FEF9E7 100%); }
+        body[data-theme="sunny_citrus"] .modal-header-tint { background: linear-gradient(115deg, #FEF3C7 0%, #FFEDD5 55%, #FEF9C3 100%); }
+        body[data-theme="sunny_citrus"] .modal-footer-tint { background: linear-gradient(90deg, rgba(255, 250, 232, 0.96) 0%, rgba(255, 245, 228, 0.96) 100%); }
+
+        html[data-theme="matcha_leaf"], body[data-theme="matcha_leaf"] {
+            background-color: #ECFDF5;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(134, 239, 172, 0.42) 0px, transparent 52%),
+                radial-gradient(at 100% 0%, rgba(163, 230, 53, 0.28) 0px, transparent 54%),
+                radial-gradient(at 85% 100%, rgba(110, 231, 183, 0.34) 0px, transparent 55%),
+                linear-gradient(140deg, #ECFDF5 0%, #F0FDF4 52%, #F7FEE7 100%);
+        }
+        body[data-theme="matcha_leaf"] #topAccentBar { background: linear-gradient(90deg, #059669, #10B981, #84CC16); }
+        body[data-theme="matcha_leaf"] .glass-header { background: linear-gradient(95deg, rgba(232, 252, 241, 0.95) 0%, rgba(240, 253, 244, 0.94) 55%, rgba(242, 252, 230, 0.95) 100%); }
+        body[data-theme="matcha_leaf"] .glass-bar { background: linear-gradient(90deg, rgba(236, 253, 245, 0.92) 0%, rgba(244, 253, 238, 0.92) 100%); }
+        body[data-theme="matcha_leaf"] .list-panel-bg { background: linear-gradient(170deg, rgba(226, 250, 236, 0.84) 0%, rgba(238, 252, 240, 0.86) 52%, rgba(241, 252, 228, 0.84) 100%); }
+        body[data-theme="matcha_leaf"] .sub-glass-strip { background: rgba(245, 254, 248, 0.88); }
+        body[data-theme="matcha_leaf"] .modal-surface { background: linear-gradient(160deg, #F2FDF7 0%, #F5FEF6 55%, #F8FEEF 100%); }
+        body[data-theme="matcha_leaf"] .modal-header-tint { background: linear-gradient(115deg, #D1FAE5 0%, #DCFCE7 55%, #ECFCCB 100%); }
+        body[data-theme="matcha_leaf"] .modal-footer-tint { background: linear-gradient(90deg, rgba(236, 253, 245, 0.96) 0%, rgba(244, 252, 234, 0.96) 100%); }
+
+        html[data-theme="cafe_latte"], body[data-theme="cafe_latte"] {
+            background-color: #F7F3EE;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(214, 186, 154, 0.36) 0px, transparent 52%),
+                radial-gradient(at 100% 0%, rgba(231, 211, 187, 0.42) 0px, transparent 54%),
+                radial-gradient(at 85% 100%, rgba(203, 178, 152, 0.30) 0px, transparent 55%),
+                linear-gradient(140deg, #F8F4EE 0%, #F5EFE6 52%, #EFE8DD 100%);
+        }
+        body[data-theme="cafe_latte"] #topAccentBar { background: linear-gradient(90deg, #92400E, #B45309, #D97706); }
+        body[data-theme="cafe_latte"] .glass-header { background: linear-gradient(95deg, rgba(247, 241, 233, 0.95) 0%, rgba(244, 237, 227, 0.94) 55%, rgba(240, 232, 220, 0.95) 100%); }
+        body[data-theme="cafe_latte"] .glass-bar { background: linear-gradient(90deg, rgba(249, 244, 237, 0.92) 0%, rgba(245, 239, 230, 0.92) 100%); }
+        body[data-theme="cafe_latte"] .list-panel-bg { background: linear-gradient(170deg, rgba(245, 238, 228, 0.86) 0%, rgba(242, 234, 223, 0.88) 52%, rgba(237, 228, 216, 0.86) 100%); }
+        body[data-theme="cafe_latte"] .sub-glass-strip { background: rgba(251, 248, 243, 0.90); }
+        body[data-theme="cafe_latte"] .modal-surface { background: linear-gradient(160deg, #FAF7F2 0%, #F7F2EA 55%, #F3ECE2 100%); }
+        body[data-theme="cafe_latte"] .modal-header-tint { background: linear-gradient(115deg, #EFE5D8 0%, #F5EBD9 55%, #EAE0D1 100%); }
+        body[data-theme="cafe_latte"] .modal-footer-tint { background: linear-gradient(90deg, rgba(248, 242, 234, 0.96) 0%, rgba(243, 235, 224, 0.96) 100%); }
+
+        html[data-theme="aurora_prism"], body[data-theme="aurora_prism"] {
+            background-color: #F3EEFF;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(192, 132, 252, 0.42) 0px, transparent 52%),
+                radial-gradient(at 100% 0%, rgba(56, 189, 248, 0.36) 0px, transparent 54%),
+                radial-gradient(at 80% 100%, rgba(244, 114, 182, 0.34) 0px, transparent 55%),
+                linear-gradient(135deg, #F3E8FF 0%, #E0F2FE 50%, #FCE7F3 100%);
+        }
+        body[data-theme="aurora_prism"] #topAccentBar { background: linear-gradient(90deg, #9333EA, #EC4899, #06B6D4); }
+        body[data-theme="aurora_prism"] .glass-header { background: linear-gradient(95deg, rgba(243, 232, 255, 0.94) 0%, rgba(229, 244, 255, 0.94) 52%, rgba(252, 233, 245, 0.94) 100%); }
+        body[data-theme="aurora_prism"] .glass-bar { background: linear-gradient(90deg, rgba(245, 238, 255, 0.92) 0%, rgba(236, 246, 255, 0.92) 55%, rgba(253, 239, 248, 0.92) 100%); }
+        body[data-theme="aurora_prism"] .list-panel-bg { background: linear-gradient(170deg, rgba(240, 228, 255, 0.84) 0%, rgba(226, 243, 255, 0.85) 50%, rgba(252, 231, 244, 0.84) 100%); }
+        body[data-theme="aurora_prism"] .sub-glass-strip { background: rgba(249, 246, 255, 0.88); }
+        body[data-theme="aurora_prism"] .modal-surface { background: linear-gradient(160deg, #FAF5FF 0%, #F0F9FF 50%, #FDF2F8 100%); }
+        body[data-theme="aurora_prism"] .modal-header-tint { background: linear-gradient(115deg, #E9D5FF 0%, #DBEAFE 52%, #FCE7F3 100%); }
+        body[data-theme="aurora_prism"] .modal-footer-tint { background: linear-gradient(90deg, rgba(245, 237, 255, 0.96) 0%, rgba(252, 236, 247, 0.96) 100%); }
+
         /* スクロールバー */
         .thin-scroll::-webkit-scrollbar {
             width: 5px;
@@ -250,7 +336,7 @@
     </a>
 
     <!-- ==================== トップバー ==================== -->
-    <div class="h-1 w-full bg-gradient-to-r from-teal-500 via-sky-500 to-indigo-500 shrink-0 z-40" aria-hidden="true"></div>
+    <div id="topAccentBar" class="h-1 w-full bg-gradient-to-r from-teal-500 via-sky-500 to-indigo-500 shrink-0 z-40" aria-hidden="true"></div>
     <header class="h-14 glass-header border-b border-teal-200/70 px-3 sm:px-5 flex items-center justify-between gap-2 z-30 shrink-0 shadow-[0_2px_10px_rgba(13,148,136,0.06)]">
         <!-- ロゴ -->
         <button type="button" data-action="reset-view" class="flex items-center gap-2.5 shrink-0 text-left min-h-[40px] group" aria-label="SukiMap 初期表示へ戻る">
@@ -300,6 +386,11 @@
 
         <!-- 右アクション -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button type="button" id="headerPointsBtn" data-action="open-points" aria-label="ポイント残高と背景テーマを開く"
+                class="flex items-center gap-1 px-2.5 py-2 min-h-[38px] text-xs font-bold text-amber-900 bg-amber-50/95 border border-amber-300/90 hover:bg-amber-100 rounded-xl shadow-sm transition active:scale-95">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500 shrink-0" aria-hidden="true"></i>
+                <span id="headerPointsValue">0</span><span class="text-[10px] font-semibold">pt</span>
+            </button>
             <button type="button" data-action="open-post" aria-label="お店やメニュー情報を投稿する"
                 class="flex items-center gap-1 px-3.5 py-2 min-h-[38px] text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 via-indigo-500 to-sky-500 hover:from-indigo-700 hover:to-sky-600 rounded-xl shadow-md shadow-indigo-500/25 transition active:scale-95">
                 <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
@@ -581,7 +672,7 @@
                 </div>
                 <button type="button" id="detailAddMenuBtn" data-action="detail-add-menu" class="flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-xl bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-700 hover:to-sky-600 text-white text-xs font-semibold shadow-sm transition">
                     <i data-lucide="plus-circle" class="w-4 h-4" aria-hidden="true"></i>
-                    <span>新メニュー追加</span>
+                    <span>メニューを投稿</span>
                 </button>
             </div>
         </div>
@@ -886,7 +977,7 @@
             <div class="px-4 sm:px-5 py-3.5 modal-header-tint border-b border-teal-200/70 flex items-center justify-between shrink-0">
                 <div>
                     <h2 id="postModalTitle" class="text-base font-bold text-slate-900">お店の情報を投稿</h2>
-                    <p class="text-[11px] text-slate-600 mt-0.5">新しいお店の登録・別メニュー追加・実食レポを共有できます</p>
+                    <p class="text-[11px] text-slate-600 mt-0.5">新しいお店の登録や、すでにあるお店のメニュー情報を共有できます</p>
                 </div>
                 <button type="button" data-action="close-modal" data-modal="postModal" class="p-2 min-w-[40px] min-h-[40px] rounded-full hover:bg-white/80 text-slate-600 flex items-center justify-center" aria-label="投稿画面を閉じる">
                     <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
@@ -894,20 +985,18 @@
             </div>
 
             <form id="postForm" class="flex-1 overflow-y-auto thin-scroll p-4 sm:p-5 space-y-4">
-                <!-- 3モード切替 -->
+                <!-- 2モード切替（新しいお店 / メニューを投稿） -->
                 <div class="space-y-2">
-                    <div class="grid grid-cols-3 gap-1.5 p-1 bg-indigo-100/80 rounded-xl border border-indigo-200/80" role="tablist" aria-label="投稿種別">
+                    <div class="grid grid-cols-2 gap-1.5 p-1 bg-indigo-100/80 rounded-xl border border-indigo-200/80" role="tablist" aria-label="投稿種別">
                         <button type="button" id="modeNewShopBtn" role="tab" data-action="set-post-mode" data-mode="new_shop"
                             class="py-2 min-h-[36px] text-xs font-semibold rounded-lg transition">新しいお店</button>
                         <button type="button" id="modeAddMenuBtn" role="tab" data-action="set-post-mode" data-mode="add_menu"
-                            class="py-2 min-h-[36px] text-xs font-semibold rounded-lg transition">新メニュー</button>
-                        <button type="button" id="modeAddReportBtn" role="tab" data-action="set-post-mode" data-mode="add_report"
-                            class="py-2 min-h-[36px] text-xs font-semibold rounded-lg transition">実食レポ</button>
+                            class="py-2 min-h-[36px] text-xs font-semibold rounded-lg transition">メニューを投稿</button>
                     </div>
                     <p id="postModeHint" class="text-[11px] text-teal-900 bg-gradient-to-r from-teal-50/95 to-sky-50/95 border border-teal-200/80 rounded-xl px-3 py-2"></p>
                 </div>
 
-                <!-- 既存店選択（新メニュー / 実食レポ時） -->
+                <!-- 既存店選択（メニューを投稿時） -->
                 <div id="existingShopSelectorBox" class="hidden space-y-3">
                     <div class="space-y-1.5">
                         <label for="postTargetShopId" class="block text-xs font-semibold text-slate-700">対象のお店 <span class="text-rose-600">*</span></label>
@@ -916,11 +1005,9 @@
                         <select id="postTargetShopId" class="w-full px-3 py-2 text-sm border border-indigo-200 rounded-xl outline-none focus:border-teal-600 bg-white"></select>
                         <p id="postTargetShopCountHint" class="text-[10px] text-slate-500"></p>
                     </div>
-                    <div id="existingMenuSelectorBox" class="hidden">
-                        <label for="postTargetMenuId" class="block text-xs font-semibold text-slate-700 mb-1">レポを書くメニュー <span class="text-rose-600">*</span></label>
-                        <select id="postTargetMenuId" class="w-full px-3 py-2 text-sm border border-indigo-200 rounded-xl outline-none focus:border-teal-600 bg-white"></select>
-                        <p id="existingMenuEmptyWarn" class="hidden text-[11px] text-rose-700 font-semibold mt-1">このお店はまだメニューが登録されていません。「新メニュー」から追加してください。</p>
-                        <p class="text-[11px] text-slate-600 mt-1">※他の人の報告と抜き対応が違ってもそのまま投稿できます（自動で「報告差あり」として安全側で集計されます）。</p>
+                    <div id="postExistingMenusWrap" class="hidden bg-white/85 border border-indigo-100 rounded-xl p-2.5 space-y-1.5">
+                        <div class="text-[11px] font-semibold text-slate-700">登録済みメニューに追記する場合（タップで入力）</div>
+                        <div id="postExistingMenusChips" class="flex flex-wrap gap-1.5"></div>
                     </div>
                 </div>
 
@@ -1020,6 +1107,7 @@
                             <label for="postMenuName" class="block text-xs font-semibold text-slate-700 mb-1">メニュー名 <span class="text-rose-600">*</span></label>
                             <input id="postMenuName" type="text" maxlength="50" placeholder="例：牛丼（並）"
                                 class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl outline-none focus:border-teal-600">
+                            <p id="postMenuMatchHint" class="hidden text-[11px] text-teal-900 bg-teal-50 border border-teal-200 rounded-lg px-2.5 py-1 mt-1.5 leading-snug"></p>
                         </div>
                         <div>
                             <label for="postMenuSpice" class="block text-xs font-semibold text-slate-700 mb-1">辛さレベル</label>
@@ -1100,9 +1188,15 @@
                     </label>
                 </div>
 
-                <div class="flex items-center justify-end gap-2 pt-3 safe-bottom border-t border-indigo-100 modal-footer-tint -mx-4 sm:-mx-5 px-4 sm:px-5 -mb-4 sm:-mb-5 pb-4">
-                    <button type="button" data-action="close-modal" data-modal="postModal" class="px-4 py-2 min-h-[38px] text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-xl">キャンセル</button>
-                    <button type="submit" id="postSubmitBtn" class="px-5 py-2 min-h-[38px] text-xs font-semibold text-white bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-700 hover:to-sky-600 rounded-xl shadow-sm disabled:opacity-50">投稿する</button>
+                <div class="flex items-center justify-between gap-2 pt-3 safe-bottom border-t border-indigo-100 modal-footer-tint -mx-4 sm:-mx-5 px-4 sm:px-5 -mb-4 sm:-mb-5 pb-4 flex-wrap">
+                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-200/90 px-2.5 py-1 rounded-lg">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500" aria-hidden="true"></i>
+                        <span>投稿で +15〜50 pt</span>
+                    </span>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" data-action="close-modal" data-modal="postModal" class="px-4 py-2 min-h-[38px] text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-xl">キャンセル</button>
+                        <button type="submit" id="postSubmitBtn" class="px-5 py-2 min-h-[38px] text-xs font-semibold text-white bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-700 hover:to-sky-600 rounded-xl shadow-sm disabled:opacity-50">投稿する</button>
+                    </div>
                 </div>
             </form>
         </div>
@@ -1438,6 +1532,88 @@
         </div>
     </div>
 
+    <!-- ==================== モーダル14：ポイント＆背景テーマ ==================== -->
+    <div id="pointsModal" role="dialog" aria-modal="true" aria-labelledby="pointsModalTitle" data-modal-backdrop="pointsModal"
+        class="hidden fixed inset-0 z-[10005] bg-slate-900/50 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="modal-surface w-full sm:max-w-xl max-h-[90dvh] rounded-t-2xl sm:rounded-2xl shadow-2xl border border-white/80 flex flex-col overflow-hidden animate-slide-up">
+            <div class="px-4 sm:px-5 py-3.5 modal-header-tint border-b border-teal-200/70 flex items-center justify-between shrink-0">
+                <div>
+                    <h2 id="pointsModalTitle" class="text-base font-bold text-slate-900 flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-amber-500" aria-hidden="true"></i>
+                        <span>SukiMap ポイント＆背景テーマ</span>
+                    </h2>
+                    <p class="text-[11px] text-slate-600 mt-0.5">投稿してポイントを貯めると、アプリの背景カラーを解放できます</p>
+                </div>
+                <button type="button" data-action="close-modal" data-modal="pointsModal" class="p-2 min-w-[40px] min-h-[40px] rounded-full hover:bg-white/80 text-slate-600 flex items-center justify-center" aria-label="ポイント画面を閉じる">
+                    <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto thin-scroll p-4 sm:p-5 space-y-4">
+                <!-- ポイント残高カード -->
+                <div class="bg-gradient-to-br from-amber-50 via-white to-teal-50 border border-amber-200/90 rounded-2xl p-4 shadow-sm space-y-3">
+                    <div class="flex items-end justify-between gap-3 flex-wrap">
+                        <div>
+                            <div class="text-[11px] font-semibold text-amber-900/80">使えるポイント</div>
+                            <div class="text-3xl font-extrabold text-slate-900 tracking-tight leading-none mt-1">
+                                <span id="pointsBalanceValue">0</span><span class="text-sm font-bold text-amber-700 ml-1">pt</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 text-right">
+                            <div>
+                                <div class="text-[10px] text-slate-500 font-medium">累計獲得</div>
+                                <div class="text-sm font-bold text-slate-800"><span id="pointsTotalEarnedValue">0</span> pt</div>
+                            </div>
+                            <div class="h-6 w-px bg-amber-200/80" aria-hidden="true"></div>
+                            <div>
+                                <div class="text-[10px] text-slate-500 font-medium">投稿回数</div>
+                                <div class="text-sm font-bold text-slate-800"><span id="pointsPostCountValue">0</span> 回</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-2.5 border-t border-amber-200/70 text-[11px] text-slate-700 space-y-1">
+                        <div class="font-bold text-slate-800">ポイントのもらい方</div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="px-2 py-0.5 rounded-full bg-white border border-amber-200 font-semibold">新しいお店 +30pt</span>
+                            <span class="px-2 py-0.5 rounded-full bg-white border border-amber-200 font-semibold">新メニュー +20pt</span>
+                            <span class="px-2 py-0.5 rounded-full bg-white border border-amber-200 font-semibold">既存メニュー追記 +15pt</span>
+                        </div>
+                        <div class="text-[10px] text-slate-600">
+                            さらにボーナス：食材入力 <strong>+5pt</strong> ／ 写真添付 <strong>+10pt</strong> ／ メモ15文字以上 <strong>+5pt</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 背景テーマ交換＆切替 -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <h3 class="text-sm font-bold text-slate-900">背景カラーテーマ</h3>
+                        <span class="text-[10px] text-slate-500">1回解放すると何度でも切替できます</span>
+                    </div>
+                    <div id="themeShopGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                    <p class="text-[11px] text-slate-500 bg-white/75 border border-indigo-100 rounded-xl px-3 py-2">
+                        ※ポイントの使い道（アイコン枠・限定バッジ・特典など）は今後さらに追加予定です。今のうちから貯めておけます（引継保存にも対応）。
+                    </p>
+                </div>
+
+                <!-- ポイント履歴 -->
+                <div class="space-y-2">
+                    <h3 class="text-xs font-bold text-slate-800">最近のポイント履歴</h3>
+                    <div id="pointsHistoryList" class="space-y-1.5"></div>
+                </div>
+            </div>
+
+            <div class="px-4 sm:px-5 py-3 safe-bottom border-t border-indigo-100 modal-footer-tint flex items-center justify-between gap-2 shrink-0">
+                <button type="button" data-action="open-post-from-points" class="inline-flex items-center gap-1 px-3.5 py-2 min-h-[38px] text-xs font-semibold text-white bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-700 hover:to-sky-600 rounded-xl shadow-sm">
+                    <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                    <span>投稿してポイントを貯める</span>
+                </button>
+                <button type="button" data-action="close-modal" data-modal="pointsModal" class="px-4 py-2 min-h-[38px] text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-xl">閉じる</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== トースト通知 ==================== -->
     <div id="toastContainer" role="status" aria-live="polite" class="fixed top-16 right-4 z-[10100] flex flex-col gap-2 pointer-events-none"></div>
 <!-- ==================== アプリ本体スクリプト ==================== -->
@@ -1551,7 +1727,8 @@
                     sharedProfiles: 'sukimap_shared_profiles_v4',
                     groupState: 'sukimap_group_state_v4',
                     likedReports: 'sukimap_liked_reports_v4',
-                    rateLimit: 'sukimap_ratelimit_v4'
+                    rateLimit: 'sukimap_ratelimit_v4',
+                    rewards: 'sukimap_rewards_v4'
                 }
             },
             IDB: {
@@ -1750,7 +1927,52 @@
             'shopDetailModal', 'filterModal', 'profileModal', 'postModal',
             'photoLightboxModal', 'legalModal', 'reportModal', 'confirmModal',
             'shareProfileModal', 'importSharedProfileModal',
-            'chainsModal', 'myPostsModal', 'companionModal'
+            'chainsModal', 'myPostsModal', 'companionModal', 'pointsModal'
+        ];
+
+        const BACKGROUND_THEMES = [
+            {
+                id: 'mint_sky',
+                name: 'ミントスカイ',
+                desc: 'さわやかな初期テーマ',
+                cost: 0,
+                preview: 'linear-gradient(135deg, #5EEAD4 0%, #7DD3FC 50%, #A5B4FC 100%)'
+            },
+            {
+                id: 'sakura_peach',
+                name: 'さくらピーチ',
+                desc: 'やさしい桜ピンク＆ピーチ',
+                cost: 30,
+                preview: 'linear-gradient(135deg, #F9A8D4 0%, #FDBA74 55%, #FBCFE8 100%)'
+            },
+            {
+                id: 'sunny_citrus',
+                name: 'サニーシトラス',
+                desc: '明るいレモン＆オレンジ系',
+                cost: 50,
+                preview: 'linear-gradient(135deg, #FDE047 0%, #FBBF24 55%, #FDBA74 100%)'
+            },
+            {
+                id: 'matcha_leaf',
+                name: '抹茶リーフ',
+                desc: '落ち着いたグリーン系',
+                cost: 80,
+                preview: 'linear-gradient(135deg, #6EE7B7 0%, #86EFAC 55%, #BEF264 100%)'
+            },
+            {
+                id: 'cafe_latte',
+                name: 'カフェラテ',
+                desc: '温かみのあるミルクティー色',
+                cost: 120,
+                preview: 'linear-gradient(135deg, #E7D3BB 0%, #D6BA9A 55%, #F3E8D9 100%)'
+            },
+            {
+                id: 'aurora_prism',
+                name: 'オーロラプリズム',
+                desc: 'パステル虹色のスペシャル背景',
+                cost: 200,
+                preview: 'linear-gradient(135deg, #C084FC 0%, #38BDF8 50%, #F472B6 100%)'
+            }
         ];
 
         // 主要15チェーン初期データ（内容は変更しない）
@@ -4488,11 +4710,13 @@
             exportBackup: async function () {
                 const user = await AuthService.getCurrentUser();
                 const profile = await this.getProfile();
+                const rewards = RewardsService.getState();
                 return {
                     app: CONFIG.APP_NAME,
                     version: CONFIG.SCHEMA_VERSION,
                     uid: user.uid,
                     profile: profile,
+                    rewards: rewards,
                     exportedAt: Util.nowIso()
                 };
             },
@@ -4510,8 +4734,133 @@
                     favorites: Array.isArray(data.profile.favorites) ? data.profile.favorites : []
                 };
                 await this.saveProfile(restored);
+                let restoredRewards = RewardsService.getState();
+                if (data.rewards && typeof data.rewards === 'object') {
+                    restoredRewards = RewardsService.saveState(data.rewards);
+                }
                 const user = await AuthService.getCurrentUser();
-                return { uid: user.uid, profile: restored };
+                return { uid: user.uid, profile: restored, rewards: restoredRewards };
+            }
+        };
+
+        // --- ポイント＆背景テーマ管理サービス ---
+        const RewardsService = {
+            getDefaultState: function () {
+                return {
+                    balance: 0,
+                    totalEarned: 0,
+                    postCount: 0,
+                    unlockedThemes: ['mint_sky'],
+                    activeTheme: 'mint_sky',
+                    history: []
+                };
+            },
+            normalizeState: function (raw) {
+                const def = this.getDefaultState();
+                if (!raw || typeof raw !== 'object') return def;
+                const validThemeIds = BACKGROUND_THEMES.map(function (t) { return t.id; });
+                const unlocked = Array.isArray(raw.unlockedThemes)
+                    ? raw.unlockedThemes.filter(function (id, idx, arr) {
+                        return validThemeIds.indexOf(id) !== -1 && arr.indexOf(id) === idx;
+                    })
+                    : [];
+                if (unlocked.indexOf('mint_sky') === -1) unlocked.unshift('mint_sky');
+                const active = (typeof raw.activeTheme === 'string' && unlocked.indexOf(raw.activeTheme) !== -1)
+                    ? raw.activeTheme
+                    : 'mint_sky';
+                const balance = Math.max(0, Math.floor(Number(raw.balance) || 0));
+                const totalEarned = Math.max(balance, Math.floor(Number(raw.totalEarned) || 0));
+                const postCount = Math.max(0, Math.floor(Number(raw.postCount) || 0));
+                const history = Array.isArray(raw.history)
+                    ? raw.history.filter(function (h) { return h && typeof h === 'object'; }).slice(0, 30)
+                    : [];
+                return {
+                    balance: balance,
+                    totalEarned: totalEarned,
+                    postCount: postCount,
+                    unlockedThemes: unlocked,
+                    activeTheme: active,
+                    history: history
+                };
+            },
+            getState: function () {
+                const raw = SafeStorage.getJson(CONFIG.STORAGE_KEYS.v4.rewards, null);
+                return this.normalizeState(raw);
+            },
+            saveState: function (state) {
+                const clean = this.normalizeState(state);
+                SafeStorage.setJson(CONFIG.STORAGE_KEYS.v4.rewards, clean);
+                return clean;
+            },
+            calcPostReward: function (postKind, reportInput) {
+                let base = 15;
+                let baseName = '既存メニュー追記';
+                if (postKind === 'new_shop') { base = 30; baseName = '新しいお店登録'; }
+                else if (postKind === 'add_menu') { base = 20; baseName = '新メニュー追加'; }
+
+                const parts = [baseName + '+' + base];
+                let bonus = 0;
+                const rep = reportInput || {};
+                if (rep.ingredients && Object.keys(rep.ingredients).length > 0) {
+                    bonus += 5;
+                    parts.push('食材+5');
+                }
+                if (Array.isArray(rep.photos) && rep.photos.length > 0) {
+                    bonus += 10;
+                    parts.push('写真+10');
+                }
+                if (typeof rep.memo === 'string' && rep.memo.trim().length >= 15) {
+                    bonus += 5;
+                    parts.push('メモ+5');
+                }
+                return { total: base + bonus, breakdownLabel: parts.join(' / ') };
+            },
+            awardForPost: function (postKind, reportInput, targetLabel) {
+                const reward = this.calcPostReward(postKind, reportInput);
+                const cur = this.getState();
+                cur.balance += reward.total;
+                cur.totalEarned += reward.total;
+                cur.postCount += 1;
+                cur.history.unshift({
+                    delta: reward.total,
+                    label: targetLabel ? (targetLabel + '（' + reward.breakdownLabel + '）') : reward.breakdownLabel,
+                    date: Util.formatToday()
+                });
+                cur.history = cur.history.slice(0, 30);
+                const saved = this.saveState(cur);
+                return { awarded: reward.total, breakdownLabel: reward.breakdownLabel, state: saved };
+            },
+            unlockTheme: function (themeId) {
+                const theme = BACKGROUND_THEMES.find(function (t) { return t.id === themeId; });
+                if (!theme) throw createServiceError('NOT_FOUND', 'テーマが見つかりません。');
+                const cur = this.getState();
+                if (cur.unlockedThemes.indexOf(themeId) !== -1) {
+                    cur.activeTheme = themeId;
+                    return { alreadyUnlocked: true, theme: theme, state: this.saveState(cur) };
+                }
+                if (cur.balance < theme.cost) {
+                    throw createServiceError('INSUFFICIENT_POINTS', 'ポイントが足りません（あと ' + (theme.cost - cur.balance) + ' pt 必要です）。');
+                }
+                cur.balance -= theme.cost;
+                cur.unlockedThemes.push(themeId);
+                cur.activeTheme = themeId;
+                cur.history.unshift({
+                    delta: -theme.cost,
+                    label: '背景テーマ「' + theme.name + '」を解放',
+                    date: Util.formatToday()
+                });
+                cur.history = cur.history.slice(0, 30);
+                return { alreadyUnlocked: false, theme: theme, state: this.saveState(cur) };
+            },
+            selectTheme: function (themeId) {
+                const theme = BACKGROUND_THEMES.find(function (t) { return t.id === themeId; });
+                if (!theme) throw createServiceError('NOT_FOUND', 'テーマが見つかりません。');
+                const cur = this.getState();
+                if (cur.unlockedThemes.indexOf(themeId) === -1) {
+                    throw createServiceError('LOCKED_THEME', 'このテーマは未解放です。');
+                }
+                cur.activeTheme = themeId;
+                return { theme: theme, state: this.saveState(cur) };
             }
         };
 // ===== STATE =====
@@ -4532,6 +4881,7 @@
                 panelCollapsed: false
             },
             userProfile: ProfileRepository.getDefaultProfile(),
+            rewards: RewardsService.getDefaultState(),
             activeFilter: {
                 useMyProfile: false,
                 manualIngredients: {},
@@ -6909,7 +7259,7 @@
                 groupSummaryHtml +
                 '<div class="mt-2.5 flex items-center gap-2">' +
                     '<button type="button" data-action="open-shop-detail" data-shop-id="' + escapeHtml(shop.id) + '" class="flex-1 py-2 min-h-[38px] rounded-xl bg-gradient-to-r from-teal-600 to-cyan-500 hover:from-teal-700 hover:to-cyan-600 text-white text-xs font-bold shadow-sm transition">詳細・メニューを見る</button>' +
-                    '<button type="button" data-action="open-post" data-mode="add_report" data-shop-id="' + escapeHtml(shop.id) + '" class="px-3 py-2 min-h-[38px] rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200/80 text-xs font-bold transition">実食レポ</button>' +
+                    '<button type="button" data-action="open-post" data-mode="add_menu" data-shop-id="' + escapeHtml(shop.id) + '" class="px-3 py-2 min-h-[38px] rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200/80 text-xs font-bold transition">メニュー投稿</button>' +
                 '</div>';
 
             box.classList.remove('hidden');
@@ -7266,8 +7616,8 @@
                                 '</div>' +
                             '</div>' +
                             '<div class="flex items-center gap-1 shrink-0">' +
-                                '<button type="button" data-action="open-post" data-mode="add_report" data-shop-id="' + escapeHtml(shop.id) + '" data-menu-id="' + escapeHtml(menu.id) + '" class="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[32px] rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-[11px] font-bold transition">' +
-                                    '<i data-lucide="message-square-plus" class="w-3.5 h-3.5" aria-hidden="true"></i><span>実食レポ</span>' +
+                                '<button type="button" data-action="open-post" data-mode="add_menu" data-shop-id="' + escapeHtml(shop.id) + '" data-menu-id="' + escapeHtml(menu.id) + '" class="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[32px] rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-[11px] font-bold transition">' +
+                                    '<i data-lucide="message-square-plus" class="w-3.5 h-3.5" aria-hidden="true"></i><span>情報を追記</span>' +
                                 '</button>' +
                                 (isUserMenu ? '<button type="button" data-action="delete-menu" data-shop-id="' + escapeHtml(shop.id) + '" data-menu-id="' + escapeHtml(menu.id) + '" class="p-1.5 text-slate-500 hover:text-rose-700" aria-label="このメニュー投稿を削除"><i data-lucide="trash-2" class="w-3.5 h-3.5" aria-hidden="true"></i></button>' : '') +
                             '</div>' +
@@ -7855,7 +8205,12 @@
                     const restored = await ProfileRepository.importBackup(data);
                     AppState.anonUid = restored.uid;
                     AppState.userProfile = restored.profile;
+                    if (restored.rewards) {
+                        AppState.rewards = restored.rewards;
+                        applyBackgroundTheme(AppState.rewards.activeTheme);
+                    }
                     updateProfileHeaderUI();
+                    updatePointsHeaderUI();
                     openProfileModal();
                     renderShops();
                     showToast('プロフィールを復元しました', 'success');
@@ -8290,29 +8645,89 @@
             }
         }
 
-        function onPostTargetShopChange(preferredMenuId) {
-            const shopId = document.getElementById('postTargetShopId').value;
+        function findMatchingExistingMenu(shopId, menuName) {
+            const norm = Util.normalizeShopText(menuName);
+            if (!shopId || !norm) return null;
             const shop = AppState.shops.find(function (s) { return s.id === shopId; });
-            const menuSel = document.getElementById('postTargetMenuId');
-            const emptyWarn = document.getElementById('existingMenuEmptyWarn');
-            if (!menuSel) return;
+            if (!shop || !Array.isArray(shop.menus)) return null;
+            return shop.menus.find(function (m) {
+                return Util.normalizeShopText(m.name) === norm;
+            }) || null;
+        }
 
-            const menus = (shop && Array.isArray(shop.menus)) ? shop.menus : [];
-            if (menus.length === 0) {
-                menuSel.innerHTML = '<option value="">（登録済みメニューなし）</option>';
-                if (emptyWarn) emptyWarn.classList.remove('hidden');
+        function updatePostMenuMatchHint() {
+            const hintEl = document.getElementById('postMenuMatchHint');
+            const menuInput = document.getElementById('postMenuName');
+            const shopSel = document.getElementById('postTargetShopId');
+            const chipsBox = document.getElementById('postExistingMenusChips');
+            if (!hintEl || !menuInput) return;
+
+            const isAddMenu = AppState.currentPostMode === 'add_menu';
+            const shopId = shopSel ? shopSel.value : '';
+            const curName = menuInput.value.trim();
+            const matched = isAddMenu ? findMatchingExistingMenu(shopId, curName) : null;
+
+            if (matched) {
+                hintEl.textContent = '登録済みメニュー「' + matched.name + '」に情報を追記します（他の人の報告と違っても自動で安全側集計されます）';
+                hintEl.classList.remove('hidden');
             } else {
-                if (emptyWarn) emptyWarn.classList.add('hidden');
-                menuSel.innerHTML = menus.map(function (m) {
-                    return '<option value="' + escapeHtml(m.id) + '"' + (m.id === preferredMenuId ? ' selected' : '') + '>' + escapeHtml(m.name) + '</option>';
-                }).join('');
+                hintEl.classList.add('hidden');
             }
+
+            if (chipsBox) {
+                const btns = chipsBox.querySelectorAll('[data-action="pick-post-existing-menu"]');
+                const normCur = Util.normalizeShopText(curName);
+                for (let i = 0; i < btns.length; i++) {
+                    const isSel = !!(normCur && Util.normalizeShopText(btns[i].dataset.menuName || '') === normCur);
+                    btns[i].className = isSel
+                        ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-600 text-white border border-teal-600 shadow-sm transition'
+                        : 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-50 hover:bg-teal-50 text-slate-800 border border-slate-200 hover:border-teal-300 transition';
+                }
+            }
+        }
+
+        function pickPostExistingMenu(menuName) {
+            const menuInput = document.getElementById('postMenuName');
+            if (menuInput) {
+                menuInput.value = menuName || '';
+            }
+            updatePostMenuMatchHint();
+        }
+
+        function onPostTargetShopChange(preferredMenuId) {
+            const shopSel = document.getElementById('postTargetShopId');
+            const wrap = document.getElementById('postExistingMenusWrap');
+            const chipsBox = document.getElementById('postExistingMenusChips');
+            if (!shopSel || !wrap || !chipsBox) return;
+
+            const shopId = shopSel.value;
+            const shop = AppState.shops.find(function (s) { return s.id === shopId; });
+            const menus = (shop && Array.isArray(shop.menus)) ? shop.menus : [];
+
+            if (menus.length === 0) {
+                wrap.classList.add('hidden');
+                chipsBox.innerHTML = '';
+            } else {
+                wrap.classList.remove('hidden');
+                chipsBox.innerHTML = menus.map(function (m) {
+                    return '<button type="button" data-action="pick-post-existing-menu" data-menu-name="' + escapeHtml(m.name) + '" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-50 hover:bg-teal-50 text-slate-800 border border-slate-200 hover:border-teal-300 transition">' + escapeHtml(m.name) + '</button>';
+                }).join('');
+
+                if (preferredMenuId) {
+                    const targetMenu = menus.find(function (m) { return m.id === preferredMenuId; });
+                    if (targetMenu) {
+                        const menuInput = document.getElementById('postMenuName');
+                        if (menuInput) menuInput.value = targetMenu.name;
+                    }
+                }
+            }
+            updatePostMenuMatchHint();
         }
 
         function openPostModal(mode, targetShopId, targetMenuId) {
             closeModal('shopDetailModal');
 
-            AppState.currentPostMode = (mode === 'add_menu' || mode === 'add_report') ? mode : 'new_shop';
+            AppState.currentPostMode = (mode === 'add_menu' || mode === 'add_report') ? 'add_menu' : 'new_shop';
             AppState.postIngredientRules = {};
             AppState.postQuickStatus = 'none';
             AppState.postDraftPhotos = [];
@@ -8347,39 +8762,36 @@
         }
 
         function setPostMode(mode, preferredMenuId) {
-            AppState.currentPostMode = mode;
-            const isNew = mode === 'new_shop';
-            const isAddMenu = mode === 'add_menu';
-            const isAddReport = mode === 'add_report';
+            const isNew = (mode === 'new_shop');
+            AppState.currentPostMode = isNew ? 'new_shop' : 'add_menu';
 
             document.getElementById('newShopFieldsBox').classList.toggle('hidden', !isNew);
             document.getElementById('existingShopSelectorBox').classList.toggle('hidden', isNew);
-            document.getElementById('existingMenuSelectorBox').classList.toggle('hidden', !isAddReport);
-            document.getElementById('postMenuNameBox').classList.toggle('hidden', isAddReport);
 
             document.getElementById('postShopName').required = isNew;
-            document.getElementById('postMenuName').required = !isAddReport;
+            document.getElementById('postMenuName').required = true;
 
             const heading = document.getElementById('postMenuSectionHeading');
-            if (heading) heading.textContent = isAddReport ? '実食レポの内容（抜き対応・感想・写真）' : 'メニュー情報';
+            if (heading) heading.textContent = 'メニュー情報（食材・抜き対応・メモ・写真）';
 
             const hintEl = document.getElementById('postModeHint');
             if (hintEl) {
                 if (isNew) hintEl.textContent = 'マップにまだ載っていない新しいお店とメニューを登録します。';
-                else if (isAddMenu) hintEl.textContent = 'すでにあるお店に、まだ載っていない別メニューを追加します。';
-                else hintEl.textContent = 'すでにあるメニューを食べた結果（抜けた・混入した・料理写真など）を追記します。';
+                else hintEl.textContent = 'すでにあるお店にメニューを投稿します。登録済みメニューと同じ名前を選ぶ・入力すると自動で情報を追記します。';
             }
 
             const activeCls = 'py-2 min-h-[36px] text-xs font-bold rounded-lg bg-white text-teal-800 shadow-sm ring-1 ring-teal-300 transition';
             const idleCls = 'py-2 min-h-[36px] text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
             const b1 = document.getElementById('modeNewShopBtn');
             const b2 = document.getElementById('modeAddMenuBtn');
-            const b3 = document.getElementById('modeAddReportBtn');
-            b1.className = isNew ? activeCls : idleCls; b1.setAttribute('aria-selected', isNew ? 'true' : 'false');
-            b2.className = isAddMenu ? activeCls : idleCls; b2.setAttribute('aria-selected', isAddMenu ? 'true' : 'false');
-            b3.className = isAddReport ? activeCls : idleCls; b3.setAttribute('aria-selected', isAddReport ? 'true' : 'false');
+            if (b1) { b1.className = isNew ? activeCls : idleCls; b1.setAttribute('aria-selected', isNew ? 'true' : 'false'); }
+            if (b2) { b2.className = !isNew ? activeCls : idleCls; b2.setAttribute('aria-selected', !isNew ? 'true' : 'false'); }
 
-            if (isAddReport) onPostTargetShopChange(preferredMenuId || '');
+            if (!isNew) {
+                onPostTargetShopChange(preferredMenuId || '');
+            } else {
+                updatePostMenuMatchHint();
+            }
         }
 
         function startPickLocationMode(existingShopId) {
@@ -8673,25 +9085,6 @@
             if (submitBtn) submitBtn.disabled = true;
 
             try {
-                if (AppState.currentPostMode === 'add_report') {
-                    const targetShopId = document.getElementById('postTargetShopId').value;
-                    const targetMenuId = document.getElementById('postTargetMenuId').value;
-                    const modErr = Util.validateModeration(memo);
-                    if (modErr) { showToast(modErr, 'error'); return; }
-                    if (!targetShopId || !targetMenuId) {
-                        showToast('対象のお店とメニューを選択してください', 'error');
-                        return;
-                    }
-                    await ShopRepository.addReport(targetShopId, targetMenuId, reportInput);
-                    AppState.shops = await ShopRepository.listShops();
-                    closeModal('postModal');
-                    updateMyPostsCountUI();
-                    renderShops();
-                    await openShopDetail(targetShopId, targetMenuId);
-                    showToast('実食レポを追記しました', 'success');
-                    return;
-                }
-
                 const menuName = document.getElementById('postMenuName').value.trim();
                 if (!menuName || menuName.length > CONFIG.LIMITS.maxMenuNameLength) {
                     showToast('メニュー名は1〜' + CONFIG.LIMITS.maxMenuNameLength + '文字で入力してください', 'error');
@@ -8744,15 +9137,20 @@
 
                     let created;
                     let toastMsg = '';
+                    let rewardKind = 'new_shop';
+                    let rewardLabel = shopName;
                     if (mergeToExisting && dupShop) {
+                        rewardLabel = dupShop.name;
                         const normMenu = Util.normalizeShopText(menuName);
                         const existingMenu = (dupShop.menus || []).find(function (m) {
                             return Util.normalizeShopText(m.name) === normMenu;
                         });
                         if (existingMenu) {
+                            rewardKind = 'add_report';
                             created = await ShopRepository.addReport(dupShop.id, existingMenu.id, reportInput);
                             toastMsg = created.status === 'pending' ? '投稿を受け付けました（承認待ち）' : '既存のお店・メニューに実食レポを追加しました';
                         } else {
+                            rewardKind = 'add_menu';
                             created = await ShopRepository.addMenu(dupShop.id, { name: menuName }, reportInput);
                             toastMsg = created.status === 'pending' ? '投稿を受け付けました（承認待ち）' : '既存のお店に新メニューを追加しました';
                         }
@@ -8775,6 +9173,9 @@
                             : (typeof coords.lat === 'number' ? '新しいお店をマップに登録しました' : '新しいお店を一覧に登録しました（地図ピンなし）');
                     }
 
+                    const newReward = RewardsService.awardForPost(rewardKind, reportInput, rewardLabel);
+                    AppState.rewards = newReward.state;
+                    updatePointsHeaderUI();
                     AppState.shops = await ShopRepository.listShops();
                     AppState.selectedShopId = created.shopId;
                     MapController.clearPickMarker();
@@ -8785,17 +9186,37 @@
                     if (savedShop && typeof savedShop.lat === 'number' && typeof savedShop.lng === 'number') {
                         MapController.panTo(savedShop.lat, savedShop.lng, 14.5);
                     }
-                    showToast(toastMsg, 'success');
+                    showToast(toastMsg + '（+' + newReward.awarded + ' pt 獲得！）', 'success');
                 } else {
                     const targetId = document.getElementById('postTargetShopId').value;
                     if (!targetId) { showToast('対象のお店を選んでください', 'error'); return; }
-                    const added = await ShopRepository.addMenu(targetId, { name: menuName }, reportInput);
+                    const targetShopObj = AppState.shops.find(function (s) { return s.id === targetId; });
+                    const existingMenu = findMatchingExistingMenu(targetId, menuName);
+
+                    let focusedMenuId = '';
+                    let rewardObj = null;
+                    let doneMsg = '';
+
+                    if (existingMenu) {
+                        await ShopRepository.addReport(targetId, existingMenu.id, reportInput);
+                        focusedMenuId = existingMenu.id;
+                        rewardObj = RewardsService.awardForPost('add_report', reportInput, targetShopObj ? (targetShopObj.name + '・' + existingMenu.name) : existingMenu.name);
+                        doneMsg = '「' + existingMenu.name + '」に情報を追記しました';
+                    } else {
+                        const added = await ShopRepository.addMenu(targetId, { name: menuName }, reportInput);
+                        focusedMenuId = added.menuId;
+                        rewardObj = RewardsService.awardForPost('add_menu', reportInput, targetShopObj ? (targetShopObj.name + '・' + menuName) : menuName);
+                        doneMsg = '新メニューを追加しました';
+                    }
+
+                    AppState.rewards = rewardObj.state;
+                    updatePointsHeaderUI();
                     AppState.shops = await ShopRepository.listShops();
                     closeModal('postModal');
                     updateMyPostsCountUI();
                     renderShops();
-                    await openShopDetail(targetId, added.menuId);
-                    showToast('新メニューを追加しました', 'success');
+                    await openShopDetail(targetId, focusedMenuId);
+                    showToast(doneMsg + '（+' + rewardObj.awarded + ' pt 獲得！）', 'success');
                 }
             } catch (err) {
                 showToast((err && err.message) || '投稿の保存に失敗しました', 'error');
@@ -9659,6 +10080,7 @@
                     }
                     case 'delete-shared-profile': confirmDeleteSharedProfile(trigger.dataset.spId); break;
                     case 'set-post-mode': setPostMode(trigger.dataset.mode); break;
+                    case 'pick-post-existing-menu': pickPostExistingMenu(trigger.dataset.menuName || ''); break;
                     case 'start-pick-location': startPickLocationMode(); break;
                     case 'set-post-quick-status': setPostQuickStatus(trigger.dataset.status); break;
                     case 'toggle-post-quick-ing': togglePostQuickIngredient(trigger.dataset.ingId); break;
@@ -9679,6 +10101,13 @@
                         try { sessionStorage.setItem('sukimap_allergy_notice_dismissed', '1'); } catch (e) {}
                         break;
                     }
+                    case 'open-points': openPointsModal(); break;
+                    case 'open-post-from-points':
+                        closeModal('pointsModal');
+                        openPostModal('new_shop', '', '');
+                        break;
+                    case 'select-theme': handleSelectTheme(trigger.dataset.themeId); break;
+                    case 'unlock-theme': handleUnlockTheme(trigger.dataset.themeId); break;
                     case 'ad-slot-click':
                         showToast('PR・広告枠（本番導入時に広告タグまたはアフィリエイトリンクを差し込みます）', 'info');
                         break;
@@ -9755,6 +10184,9 @@
 
             const postTargetShop = document.getElementById('postTargetShopId');
             if (postTargetShop) postTargetShop.addEventListener('change', function () { onPostTargetShopChange(); });
+
+            const postMenuNameInp = document.getElementById('postMenuName');
+            if (postMenuNameInp) postMenuNameInp.addEventListener('input', updatePostMenuMatchHint);
 
             const postTargetShopSearch = document.getElementById('postTargetShopSearch');
             if (postTargetShopSearch) {
@@ -9836,6 +10268,8 @@
             const user = await AuthService.getCurrentUser();
             AppState.anonUid = user.uid;
             AppState.userProfile = await ProfileRepository.getProfile();
+            AppState.rewards = RewardsService.getState();
+            applyBackgroundTheme(AppState.rewards.activeTheme);
             AppState.sharedProfiles = await ProfileRepository.listSharedProfiles();
             const validSpIds = AppState.sharedProfiles.map(function (sp) { return sp.id; });
             AppState.groupState = await ProfileRepository.getGroupState(validSpIds);
@@ -9854,6 +10288,114 @@
             });
             if (allPhotoUrls.length > 0) {
                 await PhotoStorage.warmCache(allPhotoUrls);
+            }
+        }
+
+        function applyBackgroundTheme(themeId) {
+            const valid = BACKGROUND_THEMES.some(function (t) { return t.id === themeId; }) ? themeId : 'mint_sky';
+            if (valid === 'mint_sky') {
+                document.documentElement.removeAttribute('data-theme');
+                document.body.removeAttribute('data-theme');
+            } else {
+                document.documentElement.setAttribute('data-theme', valid);
+                document.body.setAttribute('data-theme', valid);
+            }
+        }
+
+        function updatePointsHeaderUI() {
+            const valEl = document.getElementById('headerPointsValue');
+            const bal = (AppState.rewards && typeof AppState.rewards.balance === 'number') ? AppState.rewards.balance : 0;
+            if (valEl) valEl.textContent = String(bal);
+        }
+
+        function openPointsModal() {
+            AppState.rewards = RewardsService.getState();
+            renderPointsModal();
+            openModal('pointsModal');
+        }
+
+        function renderPointsModal() {
+            const st = AppState.rewards || RewardsService.getState();
+            const balEl = document.getElementById('pointsBalanceValue');
+            const totEl = document.getElementById('pointsTotalEarnedValue');
+            const cntEl = document.getElementById('pointsPostCountValue');
+            if (balEl) balEl.textContent = String(st.balance);
+            if (totEl) totEl.textContent = String(st.totalEarned);
+            if (cntEl) cntEl.textContent = String(st.postCount);
+
+            const grid = document.getElementById('themeShopGrid');
+            if (grid) {
+                grid.innerHTML = BACKGROUND_THEMES.map(function (t) {
+                    const isUnlocked = st.unlockedThemes.indexOf(t.id) !== -1;
+                    const isActive = st.activeTheme === t.id;
+                    const canAfford = st.balance >= t.cost;
+
+                    let actionBtnHtml = '';
+                    if (isActive) {
+                        actionBtnHtml = '<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-600 text-white">適用中</span>';
+                    } else if (isUnlocked) {
+                        actionBtnHtml = '<button type="button" data-action="select-theme" data-theme-id="' + escapeHtml(t.id) + '" class="px-2.5 py-1 min-h-[30px] rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-white transition">変更する</button>';
+                    } else if (canAfford) {
+                        actionBtnHtml = '<button type="button" data-action="unlock-theme" data-theme-id="' + escapeHtml(t.id) + '" class="px-2.5 py-1 min-h-[30px] rounded-lg text-[11px] font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition">' + t.cost + 'ptで解放</button>';
+                    } else {
+                        actionBtnHtml = '<button type="button" disabled class="px-2.5 py-1 min-h-[30px] rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-500 border border-slate-200 cursor-not-allowed">あと' + (t.cost - st.balance) + 'pt</button>';
+                    }
+
+                    return '<div class="bg-white/95 rounded-2xl border ' + (isActive ? 'border-teal-500 ring-2 ring-teal-200' : 'border-indigo-100') + ' p-3 shadow-sm flex flex-col gap-2">' +
+                        '<div class="h-10 rounded-xl border border-black/5 shadow-inner" style="background:' + t.preview + ';"></div>' +
+                        '<div class="flex items-center justify-between gap-2">' +
+                            '<div class="min-w-0">' +
+                                '<div class="text-xs font-bold text-slate-900 truncate">' + escapeHtml(t.name) + '</div>' +
+                                '<div class="text-[10px] text-slate-500 truncate">' + escapeHtml(t.desc) + '</div>' +
+                            '</div>' +
+                            '<div class="shrink-0">' + actionBtnHtml + '</div>' +
+                        '</div>' +
+                    '</div>';
+                }).join('');
+            }
+
+            const histEl = document.getElementById('pointsHistoryList');
+            if (histEl) {
+                if (!st.history || st.history.length === 0) {
+                    histEl.innerHTML = '<div class="text-[11px] text-slate-500 bg-white/80 border border-indigo-100 rounded-xl px-3 py-3 text-center">まだポイント履歴はありません。お店やメニューを投稿するとポイントが貯まります！</div>';
+                } else {
+                    histEl.innerHTML = st.history.slice(0, 12).map(function (h) {
+                        const isPlus = Number(h.delta) >= 0;
+                        return '<div class="flex items-center justify-between gap-2 bg-white/90 border border-indigo-100/80 rounded-xl px-3 py-2 text-xs">' +
+                            '<div class="min-w-0">' +
+                                '<div class="text-slate-800 font-medium truncate">' + escapeHtml(h.label || '') + '</div>' +
+                                '<div class="text-[10px] text-slate-400">' + escapeHtml(h.date || '') + '</div>' +
+                            '</div>' +
+                            '<span class="shrink-0 font-bold ' + (isPlus ? 'text-teal-700' : 'text-amber-700') + '">' + (isPlus ? '+' : '') + Number(h.delta) + ' pt</span>' +
+                        '</div>';
+                    }).join('');
+                }
+            }
+            safeCreateIcons();
+        }
+
+        function handleSelectTheme(themeId) {
+            try {
+                const res = RewardsService.selectTheme(themeId);
+                AppState.rewards = res.state;
+                applyBackgroundTheme(res.state.activeTheme);
+                renderPointsModal();
+                showToast('背景を「' + res.theme.name + '」に変更しました', 'success');
+            } catch (err) {
+                showToast((err && err.message) || 'テーマの変更に失敗しました', 'error');
+            }
+        }
+
+        function handleUnlockTheme(themeId) {
+            try {
+                const res = RewardsService.unlockTheme(themeId);
+                AppState.rewards = res.state;
+                applyBackgroundTheme(res.state.activeTheme);
+                updatePointsHeaderUI();
+                renderPointsModal();
+                showToast('背景テーマ「' + res.theme.name + '」を解放して適用しました！', 'success');
+            } catch (err) {
+                showToast((err && err.message) || 'テーマの解放に失敗しました', 'error');
             }
         }
 
@@ -9887,6 +10429,7 @@
             }
 
             updateProfileHeaderUI();
+            updatePointsHeaderUI();
             updateMyPostsCountUI();
             renderGenreFilterBar();
             populatePostIngredientSelect();
