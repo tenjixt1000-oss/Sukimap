@@ -3531,12 +3531,13 @@
                 const repId = 'r_' + id;
                 const slug = Util.slugifyShopId(id);
 
+                const hasDefaultMenu = !tpl.noDefaultMenu;
                 return {
                     id: id,
                     slug: slug,
                     staticPagePath: '/shops/' + slug + '/',
                     name: name,
-                    isChain: true,
+                    isChain: tpl.isChain !== undefined ? !!tpl.isChain : true,
                     category: tpl.category || 'その他',
                     address: address,
                     lat: lat,
@@ -3553,12 +3554,13 @@
                     status: 'published',
                     createdAt: createdIso,
                     updatedAt: createdIso,
-                    lastConfirmedAt: Util.formatDisplayDate(createdAt),
-                    reportCount: 1,
+                    lastConfirmedAt: hasDefaultMenu ? Util.formatDisplayDate(createdAt) : '',
+                    reportCount: hasDefaultMenu ? 1 : 0,
                     __normReady: true,
                     __tplKey: ck,
+                    __brandLabel: tpl.brandLabel || '',
                     __isPureSeed: true,
-                    menus: [
+                    menus: hasDefaultMenu ? [
                         {
                             id: menuId,
                             shopId: id,
@@ -3590,7 +3592,7 @@
                                 }
                             ]
                         }
-                    ]
+                    ] : []
                 };
             }
 
@@ -8899,6 +8901,9 @@
         ];
 
         function resolveChainBrand(shop) {
+            if (shop && shop.__brandLabel) {
+                return { key: shop.__tplKey || ('custom_' + shop.__brandLabel), label: shop.__brandLabel };
+            }
             const name = String((shop && shop.name) || '').trim();
             for (let i = 0; i < KNOWN_CHAIN_BRANDS.length; i++) {
                 if (KNOWN_CHAIN_BRANDS[i].match(name)) {
