@@ -335,12 +335,12 @@
         店舗一覧へ移動
     </a>
 
-    <!-- ==================== トップバー ==================== -->
+    <!-- ==================== トップバー（1段統合・スマホは自動折返し） ==================== -->
     <div id="topAccentBar" class="h-1 w-full bg-gradient-to-r from-teal-500 via-sky-500 to-indigo-500 shrink-0 z-40" aria-hidden="true"></div>
-    <header class="h-14 glass-header border-b border-teal-200/70 px-3 sm:px-5 flex items-center justify-between gap-2 z-30 shrink-0 shadow-[0_2px_10px_rgba(13,148,136,0.06)]">
+    <header class="relative glass-header border-b border-teal-200/70 px-2.5 sm:px-4 py-1.5 lg:py-0 lg:h-14 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 z-30 shrink-0 shadow-[0_2px_10px_rgba(13,148,136,0.06)]">
         <!-- ロゴ -->
-        <button type="button" data-action="reset-view" class="flex items-center gap-2.5 shrink-0 text-left min-h-[40px] group" aria-label="SukiMap 初期表示へ戻る">
-            <div class="w-9 h-9 rounded-xl shadow-md shadow-teal-600/25 group-hover:scale-105 transition overflow-hidden shrink-0" aria-hidden="true">
+        <button type="button" data-action="reset-view" class="order-1 flex items-center gap-2 shrink-0 text-left min-h-[36px] group" aria-label="SukiMap 初期表示へ戻る">
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl shadow-md shadow-teal-600/25 group-hover:scale-105 transition overflow-hidden shrink-0" aria-hidden="true">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="w-full h-full">
                     <defs>
                         <linearGradient id="smLogoBg" x1="0" y1="0" x2="1" y2="1">
@@ -369,101 +369,88 @@
                 </svg>
             </div>
             <div class="leading-tight">
-                <span class="font-bold text-slate-900 text-base tracking-tight block">SukiMap</span>
-                <span class="hidden sm:block text-[10px] font-medium text-teal-800/80">苦手食材を避けられるマップ</span>
+                <span class="font-bold text-slate-900 text-[15px] sm:text-base tracking-tight block">SukiMap</span>
+                <span class="hidden 2xl:block text-[10px] font-medium text-teal-800/80">苦手食材を避けられるマップ</span>
             </div>
         </button>
 
-        <!-- 検索バー (PC/タブレット) -->
-        <div class="hidden md:flex items-center flex-1 max-w-md mx-2 relative">
-            <i data-lucide="search" class="w-4 h-4 text-teal-600/80 absolute left-3.5 pointer-events-none" aria-hidden="true"></i>
+        <!-- 検索バー（PC/スマホ共通・PC時はコンパクト幅で1段に収める） -->
+        <div class="order-3 lg:order-2 w-full lg:w-auto lg:flex-1 lg:min-w-[150px] lg:max-w-[230px] xl:max-w-[270px] flex items-center relative">
+            <i data-lucide="search" class="w-4 h-4 text-teal-600/80 absolute left-3 pointer-events-none" aria-hidden="true"></i>
             <input id="desktopSearchInput" type="text" aria-label="店名・メニュー・エリアで検索" placeholder="店名・メニュー・エリア検索"
-                class="w-full pl-10 pr-8 py-1.5 text-sm bg-white/85 border border-teal-200/80 focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-200/80 rounded-full outline-none shadow-sm transition">
-            <button type="button" id="clearSearchBtn" data-action="clear-search" class="hidden absolute right-2.5 p-1 text-slate-500 hover:text-slate-800" aria-label="検索をクリア">
+                class="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm bg-white/90 border border-teal-200/80 focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-200/80 rounded-full outline-none shadow-sm transition">
+            <button type="button" id="clearSearchBtn" data-action="clear-search" class="hidden absolute right-2 p-1 text-slate-500 hover:text-slate-800" aria-label="検索をクリア">
                 <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
             </button>
         </div>
 
+        <!-- 検索モードプルダウン＆絞り込み（PC時は1段中央・スマホ時は検索欄直下に1行配置） -->
+        <nav aria-label="検索フィルター" class="order-4 lg:order-3 w-full lg:w-auto flex items-center gap-1.5 flex-wrap sm:flex-nowrap shrink-0">
+            <!-- ひとりで探す / みんなで探す / チェーン店まとめ プルダウン -->
+            <div id="partyModeDropdownWrap" class="relative shrink-0">
+                <button type="button" id="partyModeDropdownBtn" data-action="toggle-party-mode-menu" aria-haspopup="menu" aria-expanded="false"
+                    class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 min-h-[34px] rounded-full text-[11px] sm:text-xs font-bold bg-white/95 hover:bg-teal-50 text-teal-900 border border-teal-300/90 shadow-sm transition active:scale-95">
+                    <i id="partyModeDropdownIcon" data-lucide="user" class="w-3.5 h-3.5 text-teal-600 shrink-0" aria-hidden="true"></i>
+                    <span id="partyModeDropdownLabel">ひとりで探す</span>
+                    <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500 shrink-0" aria-hidden="true"></i>
+                </button>
+                <div id="partyModeDropdownMenu" role="menu" aria-labelledby="partyModeDropdownBtn"
+                    class="hidden absolute left-0 top-full mt-1.5 w-48 z-[10020] bg-white/98 backdrop-blur-md rounded-2xl shadow-xl border border-indigo-100 p-1.5 space-y-0.5">
+                    <button type="button" id="partyMenuSoloItem" role="menuitemradio" aria-checked="true" data-action="set-party-mode" data-mode="solo"
+                        class="w-full px-3 py-2 rounded-xl text-left text-xs font-bold text-teal-900 bg-teal-50 flex items-center justify-between gap-2 transition">
+                        <span class="flex items-center gap-2"><i data-lucide="user" class="w-3.5 h-3.5 text-teal-600" aria-hidden="true"></i><span>ひとりで探す</span></span>
+                        <span id="partyMenuSoloCheck" class="text-teal-600 font-bold">✓</span>
+                    </button>
+                    <button type="button" id="partyMenuGroupItem" role="menuitemradio" aria-checked="false" data-action="set-party-mode" data-mode="group"
+                        class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-700 hover:bg-indigo-50 flex items-center justify-between gap-2 transition">
+                        <span class="flex items-center gap-2"><i data-lucide="users" class="w-3.5 h-3.5 text-indigo-600" aria-hidden="true"></i><span>みんなで探す</span></span>
+                        <span id="partyMenuGroupCheck" class="hidden text-indigo-600 font-bold">✓</span>
+                    </button>
+                    <div class="my-1 border-t border-slate-100" role="separator"></div>
+                    <button type="button" role="menuitem" data-action="open-chains-modal"
+                        class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-700 hover:bg-teal-50 flex items-center gap-2 transition">
+                        <i data-lucide="building-2" class="w-3.5 h-3.5 text-teal-600" aria-hidden="true"></i>
+                        <span>チェーン店まとめ</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 個人検索専用フィルター（みんなで探す選択時は非表示） -->
+            <div id="soloOnlyFilters" class="contents">
+                <button type="button" id="applyMyProfileBtn" data-action="toggle-my-profile" aria-pressed="false"
+                    class="shrink-0 flex items-center gap-1 px-2.5 sm:px-3 py-1.5 min-h-[34px] rounded-full text-[11px] sm:text-xs font-semibold border transition">
+                    <i data-lucide="sliders" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
+                    <span id="applyMyProfileLabel">マイ偏食 OFF</span>
+                </button>
+
+                <button type="button" data-action="open-filter" aria-label="苦手食材・辛さで絞り込む"
+                    class="shrink-0 flex items-center gap-1 px-2.5 sm:px-3 py-1.5 min-h-[34px] rounded-full text-[11px] sm:text-xs font-semibold bg-white/95 hover:bg-indigo-50 text-slate-800 border border-indigo-200/80 shadow-sm transition">
+                    <i data-lucide="list-filter" class="w-3.5 h-3.5 text-indigo-600 shrink-0" aria-hidden="true"></i>
+                    <span>食材で絞込</span>
+                    <span id="activeFilterCount" class="hidden bg-indigo-600 text-white text-[10px] px-1.5 py-0.5 rounded-full leading-none">0</span>
+                </button>
+            </div>
+        </nav>
+
         <!-- 右アクション -->
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="order-2 lg:order-4 flex items-center gap-1.5 shrink-0">
             <button type="button" id="headerPointsBtn" data-action="open-points" aria-label="ポイント残高と背景テーマを開く"
-                class="flex items-center gap-1 px-2.5 py-2 min-h-[38px] text-xs font-bold text-amber-900 bg-amber-50/95 border border-amber-300/90 hover:bg-amber-100 rounded-xl shadow-sm transition active:scale-95">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500 shrink-0" aria-hidden="true"></i>
+                class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 min-h-[36px] text-xs font-bold text-amber-900 bg-amber-50/95 border border-amber-300/90 hover:bg-amber-100 rounded-xl shadow-sm transition active:scale-95">
+                <i data-lucide="coins" class="w-3.5 h-3.5 text-amber-600 shrink-0" aria-hidden="true"></i>
                 <span id="headerPointsValue">0</span><span class="text-[10px] font-semibold">pt</span>
             </button>
             <button type="button" data-action="open-post" aria-label="お店やメニュー情報を投稿する"
-                class="flex items-center gap-1 px-3.5 py-2 min-h-[38px] text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 via-indigo-500 to-sky-500 hover:from-indigo-700 hover:to-sky-600 rounded-xl shadow-md shadow-indigo-500/25 transition active:scale-95">
+                class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 min-h-[36px] text-xs font-semibold text-white bg-gradient-to-r from-indigo-600 via-indigo-500 to-sky-500 hover:from-indigo-700 hover:to-sky-600 rounded-xl shadow-md shadow-indigo-500/25 transition active:scale-95">
                 <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
                 <span>投稿</span>
             </button>
             <button type="button" data-action="open-profile" aria-label="マイ偏食プロフィール設定を開く"
-                class="flex items-center gap-1.5 px-2.5 py-2 min-h-[38px] text-xs font-semibold text-slate-800 bg-white/90 border border-indigo-200/80 hover:border-teal-400 hover:bg-teal-50/70 rounded-xl shadow-sm transition active:scale-95">
+                class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 min-h-[36px] text-xs font-semibold text-slate-800 bg-white/95 border border-indigo-200/80 hover:border-teal-400 hover:bg-teal-50/70 rounded-xl shadow-sm transition active:scale-95">
                 <i data-lucide="user" class="w-4 h-4 text-teal-600" aria-hidden="true"></i>
-                <span id="headerUserName" class="hidden sm:inline max-w-[84px] truncate">設定</span>
+                <span id="headerUserName" class="hidden sm:inline max-w-[76px] truncate">設定</span>
             </button>
         </div>
     </header>
-
-    <!-- ==================== フィルタバー ==================== -->
-    <nav aria-label="検索フィルター" class="glass-bar border-b border-indigo-100/90 px-3 sm:px-5 py-2 flex items-center gap-1.5 sm:gap-2 overflow-x-auto thin-scroll z-20 shrink-0">
-        <!-- ひとりで探す / みんなで探す 切替（独立した検索モード） -->
-        <div class="shrink-0 inline-flex items-center bg-indigo-100/80 border border-indigo-200/80 rounded-full p-0.5" role="group" aria-label="検索人数モード切替">
-            <button type="button" id="partyModeSoloBtn" data-action="set-party-mode" data-mode="solo" aria-pressed="true"
-                class="px-2.5 py-1 min-h-[30px] rounded-full text-[11px] font-bold bg-white text-teal-800 shadow-sm transition">
-                ひとりで探す
-            </button>
-            <button type="button" id="partyModeGroupBtn" data-action="set-party-mode" data-mode="group" aria-pressed="false"
-                class="px-2.5 py-1 min-h-[30px] rounded-full text-[11px] font-semibold text-slate-700 hover:text-slate-900 transition">
-                みんなで探す
-            </button>
-        </div>
-
-        <!-- 個人検索専用フィルター（みんなで探す選択時は非表示にし、グループ判定への混入を防ぐ） -->
-        <div id="soloOnlyFilters" class="contents">
-            <button type="button" id="applyMyProfileBtn" data-action="toggle-my-profile" aria-pressed="false"
-                class="shrink-0 flex items-center gap-1 px-3 py-1.5 min-h-[34px] rounded-full text-xs font-semibold border transition">
-                <i data-lucide="sliders" class="w-3.5 h-3.5" aria-hidden="true"></i>
-                <span id="applyMyProfileLabel">マイ偏食 OFF</span>
-            </button>
-
-            <button type="button" data-action="open-filter" aria-label="苦手食材・辛さで絞り込む"
-                class="shrink-0 flex items-center gap-1 px-3 py-1.5 min-h-[34px] rounded-full text-xs font-semibold bg-white/90 hover:bg-indigo-50 text-slate-800 border border-indigo-200/70 shadow-sm transition">
-                <i data-lucide="list-filter" class="w-3.5 h-3.5 text-indigo-600" aria-hidden="true"></i>
-                <span>食材で絞込</span>
-                <span id="activeFilterCount" class="hidden bg-indigo-600 text-white text-[10px] px-1.5 py-0.5 rounded-full leading-none">0</span>
-            </button>
-        </div>
-
-        <button type="button" id="openChainsBtn" data-action="open-chains-modal"
-            class="shrink-0 flex items-center gap-1 px-3 py-1.5 min-h-[34px] rounded-full text-xs font-semibold bg-white/95 border border-teal-300 text-teal-900 hover:bg-teal-50 shadow-sm transition">
-            <i data-lucide="building-2" class="w-3.5 h-3.5 text-teal-600" aria-hidden="true"></i>
-            <span>チェーン店まとめ</span>
-        </button>
-
-        <button type="button" id="favoriteOnlyBtn" data-action="toggle-favorite-only" aria-pressed="false"
-            class="shrink-0 flex items-center gap-1 px-3 py-1.5 min-h-[34px] rounded-full text-xs font-medium bg-white/90 border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
-            <i data-lucide="bookmark" class="w-3.5 h-3.5" aria-hidden="true"></i>
-            <span>保存</span>
-        </button>
-
-        <button type="button" id="myPostsBarBtn" data-action="open-my-posts"
-            class="shrink-0 flex items-center gap-1 px-3 py-1.5 min-h-[34px] rounded-full text-xs font-medium bg-white/90 border border-indigo-200 text-slate-700 hover:bg-indigo-50 transition">
-            <i data-lucide="file-text" class="w-3.5 h-3.5 text-indigo-600" aria-hidden="true"></i>
-            <span>自分の投稿</span>
-            <span id="myPostsCountBadge" class="hidden bg-indigo-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">0</span>
-        </button>
-
-        <button type="button" id="clearAreaBoundBtn" data-action="clear-area-bound"
-            class="hidden shrink-0 flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-full text-xs font-semibold bg-sky-100 text-sky-900 border border-sky-200 hover:bg-sky-200 transition">
-            <span>エリア絞込中</span>
-            <i data-lucide="x" class="w-3.5 h-3.5" aria-hidden="true"></i>
-        </button>
-
-        <button type="button" id="resetFiltersBtn" data-action="reset-all-filters"
-            class="hidden shrink-0 text-xs text-rose-700 hover:underline font-semibold px-1.5">
-            全解除
-        </button>
-    </nav>
 
     <!-- ==================== メイン ==================== -->
     <main id="mainContent" class="flex-1 flex relative overflow-hidden min-h-0">
@@ -478,15 +465,6 @@
                     class="p-0.5 -mr-1 text-amber-700/80 hover:text-amber-950 hover:bg-amber-200/60 rounded-md transition shrink-0">
                     <i data-lucide="x" class="w-3.5 h-3.5" aria-hidden="true"></i>
                 </button>
-            </div>
-
-            <!-- モバイル検索 -->
-            <div class="p-2.5 sub-glass-strip border-b border-indigo-100/80 md:hidden shrink-0">
-                <div class="relative flex items-center">
-                    <i data-lucide="search" class="w-4 h-4 text-teal-600/80 absolute left-3.5 pointer-events-none" aria-hidden="true"></i>
-                    <input id="mobileSearchInput" type="text" aria-label="店名・メニュー・エリアで検索" placeholder="店名・メニュー・エリア検索"
-                        class="w-full pl-10 pr-3 py-2 text-sm bg-white/95 border border-teal-200/80 rounded-full outline-none focus:ring-2 focus:ring-teal-500">
-                </div>
             </div>
 
             <!-- 検索モード切替（お店から探す / メニューから探す） -->
@@ -509,14 +487,27 @@
             <div id="groupSearchPanel" class="hidden px-3 py-2.5 bg-gradient-to-br from-indigo-50/95 via-sky-50/90 to-teal-50/95 border-b border-indigo-200/80 space-y-2 shrink-0"></div>
 
             <!-- 件数＆ソート -->
-            <div class="px-3.5 py-2 sub-glass-strip border-b border-indigo-100/80 flex items-center justify-between text-xs shrink-0">
-                <div class="text-slate-700 flex items-center gap-1.5">
+            <div class="px-3.5 py-1.5 sub-glass-strip border-b border-indigo-100/80 flex items-center justify-between gap-2 text-xs shrink-0">
+                <div class="text-slate-700 flex items-center gap-1.5 flex-wrap min-w-0">
                     <span><strong id="resultCount" class="text-slate-900 text-sm">0</strong> 件</span>
                     <span id="seedLoadingBadge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 font-semibold">全国読込中...</span>
-                    <span id="areaBoundMiniNote" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 border border-sky-200/80 font-semibold">表示エリア内</span>
+                    <button type="button" id="clearFavoriteOnlyBtn" data-action="toggle-favorite-only"
+                        class="hidden inline-flex items-center gap-0.5 text-[10px] px-2 py-0.5 rounded-full bg-slate-900 text-white font-semibold hover:bg-slate-800 transition">
+                        <span>保存のみ</span>
+                        <i data-lucide="x" class="w-3 h-3" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" id="clearAreaBoundBtn" data-action="clear-area-bound"
+                        class="hidden inline-flex items-center gap-0.5 text-[10px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 border border-sky-200 font-semibold hover:bg-sky-200 transition">
+                        <span>表示エリア内</span>
+                        <i data-lucide="x" class="w-3 h-3" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" id="resetFiltersBtn" data-action="reset-all-filters"
+                        class="hidden text-[11px] text-rose-700 hover:underline font-semibold">
+                        全解除
+                    </button>
                 </div>
                 <select id="sortSelect" aria-label="並び替え" data-action="sort-change"
-                    class="compact-select text-xs border border-indigo-200/80 rounded-lg px-2 py-1 bg-white/95 text-slate-800 outline-none shadow-sm">
+                    class="compact-select shrink-0 text-xs border border-indigo-200/80 rounded-lg px-2 py-1 bg-white/95 text-slate-800 outline-none shadow-sm">
                     <option value="match">安心度順</option>
                     <option value="distance">近い順</option>
                     <option value="menus">情報数順</option>
@@ -530,7 +521,7 @@
             <div id="activeIngredientsChips" class="hidden px-3 py-1.5 bg-gradient-to-r from-teal-50/90 via-sky-50/90 to-indigo-50/90 border-b border-teal-100 flex gap-1.5 items-center overflow-x-auto thin-scroll shrink-0"></div>
 
             <!-- 店舗・メニュー一覧コンテナ（初回読み込み中スケルトン表示） -->
-            <div id="shopListContainer" class="flex-1 overflow-y-auto thin-scroll p-3 space-y-2.5 pb-24 md:pb-5 min-h-0" aria-live="polite">
+            <div id="shopListContainer" class="flex-1 overflow-y-auto thin-scroll p-2.5 space-y-1.5 pb-24 md:pb-5 min-h-0" aria-live="polite">
                 <div class="bg-white/90 rounded-2xl border border-indigo-100 p-4 space-y-2.5 animate-pulse">
                     <div class="h-3 w-24 bg-slate-200 rounded"></div>
                     <div class="h-4 w-48 bg-slate-200 rounded"></div>
@@ -589,7 +580,7 @@
             </div>
 
             <!-- 地図位置選択モード案内バー -->
-            <div id="pickLocationBanner" class="hidden absolute top-14 sm:top-3 left-1/2 -translate-x-1/2 z-[450] bg-slate-900 text-white text-xs px-4 py-2 rounded-full shadow-lg flex items-center gap-3 whitespace-nowrap">
+            <div id="pickLocationBanner" class="hidden absolute top-14 sm:top-3 left-1/2 -translate-x-1/2 z-[450] max-w-[calc(100vw-1.5rem)] bg-slate-900 text-white text-xs px-3.5 py-2 rounded-2xl sm:rounded-full shadow-lg flex items-center justify-center flex-wrap gap-x-3 gap-y-1 text-center">
                 <span id="pickLocationBannerText">地図をタップしてピン位置を指定</span>
                 <button type="button" id="pickLocationConfirmBtn" data-action="confirm-pick-location" class="text-teal-300 font-bold hover:underline">完了</button>
                 <button type="button" id="pickLocationAbortBtn" data-action="abort-pick-location" class="hidden text-slate-300 hover:text-white underline">中止</button>
@@ -608,7 +599,7 @@
             </div>
 
             <!-- マップ左下：凡例 -->
-            <div id="mapLegendBox" class="absolute bottom-20 md:bottom-8 left-3 z-[340] bg-white/95 border border-slate-200 rounded-lg px-2.5 py-1.5 shadow-sm flex items-center gap-2 text-[10px] font-medium text-slate-700 flex-wrap">
+            <div id="mapLegendBox" class="absolute bottom-20 md:bottom-8 left-2.5 sm:left-3 z-[340] max-w-[calc(100%-116px)] md:max-w-none bg-white/95 border border-slate-200 rounded-lg px-2 py-1 sm:px-2.5 sm:py-1.5 shadow-sm flex items-center gap-x-2 gap-y-0.5 text-[10px] font-medium text-slate-700 flex-wrap">
                 <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#059669]"></span>OK</span>
                 <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#D97706]"></span>注意</span>
                 <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#0284C7]"></span>要確認</span>
@@ -626,7 +617,7 @@
             </div>
 
             <!-- 地図ピンタップ時の下部ミニカード（ボトムシート風） -->
-            <div id="mapMiniCard" class="hidden absolute bottom-20 md:bottom-8 left-3 right-3 md:left-1/2 md:right-auto md:-translate-x-1/2 md:w-[396px] z-[380] bg-white/98 backdrop-blur-md border border-teal-200 rounded-2xl shadow-2xl p-3.5 animate-slide-up"></div>
+            <div id="mapMiniCard" class="hidden absolute bottom-20 md:bottom-8 left-2.5 right-2.5 md:left-1/2 md:right-auto md:-translate-x-1/2 md:w-[396px] max-h-[48dvh] overflow-y-auto thin-scroll z-[380] bg-white/98 backdrop-blur-md border border-teal-200 rounded-2xl shadow-2xl p-3.5 animate-slide-up"></div>
         </section>
 
         <!-- モバイル：地図/リスト切替ボタン -->
@@ -736,11 +727,17 @@
 
             <div id="filterIngredientsContainer" class="flex-1 overflow-y-auto thin-scroll p-4 sm:p-5 space-y-5"></div>
 
-            <div class="px-4 sm:px-5 py-3 safe-bottom border-t border-indigo-100 modal-footer-tint flex items-center justify-between shrink-0">
-                <button type="button" data-action="clear-temp-filter" class="text-xs font-medium text-slate-600 hover:text-slate-900 underline">全クリア</button>
-                <div class="flex items-center gap-2">
-                    <button type="button" data-action="close-modal" data-modal="filterModal" class="px-4 py-2 min-h-[38px] text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-xl">キャンセル</button>
-                    <button type="button" data-action="apply-filter-modal" class="px-5 py-2 min-h-[38px] text-xs font-semibold text-white bg-gradient-to-r from-teal-600 to-cyan-500 hover:from-teal-700 hover:to-cyan-600 rounded-xl shadow-sm">絞り込む</button>
+            <div class="px-4 sm:px-5 py-2.5 safe-bottom border-t border-indigo-100 modal-footer-tint space-y-2 shrink-0">
+                <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-teal-50/90 border border-teal-200/90 text-xs font-semibold text-teal-950 cursor-pointer">
+                    <input id="filterSaveToProfileCheck" type="checkbox" class="rounded text-teal-600 focus:ring-teal-500">
+                    <span>この設定を自分のプロフィール（マイ偏食）にも反映して保存</span>
+                </label>
+                <div class="flex items-center justify-between gap-2">
+                    <button type="button" data-action="clear-temp-filter" class="text-xs font-medium text-slate-600 hover:text-slate-900 underline">全クリア</button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" data-action="close-modal" data-modal="filterModal" class="px-4 py-2 min-h-[38px] text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-xl">キャンセル</button>
+                        <button type="button" id="applyFilterModalBtn" data-action="apply-filter-modal" class="px-5 py-2 min-h-[38px] text-xs font-semibold text-white bg-gradient-to-r from-teal-600 to-cyan-500 hover:from-teal-700 hover:to-cyan-600 rounded-xl shadow-sm">絞り込む</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -799,6 +796,11 @@
                                 class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-semibold text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-200 transition">
                                 <i data-lucide="download" class="w-3.5 h-3.5" aria-hidden="true"></i>
                                 <span>共有を読込</span>
+                            </button>
+                            <button type="button" id="profileSavedShopsBtn" data-action="toggle-favorite-from-profile" aria-pressed="false"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-semibold text-slate-800 bg-slate-50 hover:bg-slate-100 border border-slate-200 transition">
+                                <i data-lucide="bookmark" class="w-3.5 h-3.5 text-teal-600" aria-hidden="true"></i>
+                                <span id="profileSavedShopsLabel">保存したお店（<span id="profileSavedCount">0</span>）</span>
                             </button>
                             <button type="button" data-action="open-my-posts"
                                 class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-semibold text-indigo-900 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">
@@ -1128,6 +1130,11 @@
                             <label for="postIngSelect" class="block text-xs font-semibold text-slate-800">確認できた食材の回避ステータスを追加</label>
                             <span class="text-[10px] text-slate-500">下の状態を選んで定番食材を1タップ連打できます</span>
                         </div>
+                        <button type="button" id="postNoApplicableIngBtn" data-action="toggle-post-no-applicable" aria-pressed="false"
+                            class="w-full py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-emerald-50 hover:border-emerald-300">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                            <span>該当する苦手食材は一切なし（88食材すべて不使用）</span>
+                        </button>
                         <div id="postQuickStatusBar" class="flex flex-wrap gap-1" role="group" aria-label="クイック入力ステータス切替"></div>
                         <div id="postQuickIngGrid" class="flex flex-wrap gap-1.5"></div>
                         <div class="pt-1 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
@@ -1190,7 +1197,7 @@
 
                 <div class="flex items-center justify-between gap-2 pt-3 safe-bottom border-t border-indigo-100 modal-footer-tint -mx-4 sm:-mx-5 px-4 sm:px-5 -mb-4 sm:-mb-5 pb-4 flex-wrap">
                     <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-200/90 px-2.5 py-1 rounded-lg">
-                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500" aria-hidden="true"></i>
+                        <i data-lucide="coins" class="w-3.5 h-3.5 text-amber-600" aria-hidden="true"></i>
                         <span>投稿で +15〜50 pt</span>
                     </span>
                     <div class="flex items-center gap-2 ml-auto">
@@ -1466,7 +1473,7 @@
 
             <div id="myPostsListContainer" class="flex-1 overflow-y-auto thin-scroll p-4 sm:p-5 space-y-2.5"></div>
 
-            <div class="px-4 sm:px-5 py-3 safe-bottom border-t border-indigo-100 modal-footer-tint flex items-center justify-between gap-2 shrink-0">
+            <div class="px-4 sm:px-5 py-3 safe-bottom border-t border-indigo-100 modal-footer-tint flex items-center justify-between gap-2 flex-wrap shrink-0">
                 <button type="button" data-action="open-post-from-myposts" class="inline-flex items-center gap-1 px-3.5 py-2 min-h-[38px] text-xs font-semibold text-white bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-700 hover:to-sky-600 rounded-xl shadow-sm">
                     <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
                     <span>新しく投稿</span>
@@ -1539,7 +1546,7 @@
             <div class="px-4 sm:px-5 py-3.5 modal-header-tint border-b border-teal-200/70 flex items-center justify-between shrink-0">
                 <div>
                     <h2 id="pointsModalTitle" class="text-base font-bold text-slate-900 flex items-center gap-1.5">
-                        <i data-lucide="sparkles" class="w-4 h-4 text-amber-500" aria-hidden="true"></i>
+                        <i data-lucide="coins" class="w-4 h-4 text-amber-600" aria-hidden="true"></i>
                         <span>SukiMap ポイント＆背景テーマ</span>
                     </h2>
                     <p class="text-[11px] text-slate-600 mt-0.5">投稿してポイントを貯めると、アプリの背景カラーを解放できます</p>
@@ -1572,15 +1579,32 @@
                         </div>
                     </div>
 
-                    <div class="pt-2.5 border-t border-amber-200/70 text-[11px] text-slate-700 space-y-1">
-                        <div class="font-bold text-slate-800">ポイントのもらい方</div>
-                        <div class="flex flex-wrap gap-1.5">
-                            <span class="px-2 py-0.5 rounded-full bg-white border border-amber-200 font-semibold">新しいお店 +30pt</span>
-                            <span class="px-2 py-0.5 rounded-full bg-white border border-amber-200 font-semibold">新メニュー +20pt</span>
-                            <span class="px-2 py-0.5 rounded-full bg-white border border-amber-200 font-semibold">既存メニュー追記 +15pt</span>
-                        </div>
-                        <div class="text-[10px] text-slate-600">
-                            さらにボーナス：食材入力 <strong>+5pt</strong> ／ 写真添付 <strong>+10pt</strong> ／ メモ15文字以上 <strong>+5pt</strong>
+                    <div class="pt-2 border-t border-amber-200/70">
+                        <button type="button" id="pointsHowToToggleBtn" data-action="toggle-points-howto" aria-expanded="false" aria-controls="pointsHowToTableWrap"
+                            class="w-full py-1.5 px-3 rounded-xl bg-white/95 hover:bg-amber-100/70 border border-amber-200/90 text-xs font-bold text-amber-950 flex items-center justify-between transition">
+                            <span class="flex items-center gap-1.5">
+                                <i data-lucide="help-circle" class="w-3.5 h-3.5 text-amber-600" aria-hidden="true"></i>
+                                <span>ポイントの入手方法</span>
+                            </span>
+                            <i id="pointsHowToChevron" data-lucide="chevron-down" class="w-4 h-4 text-amber-700 transition-transform" aria-hidden="true"></i>
+                        </button>
+                        <div id="pointsHowToTableWrap" class="hidden mt-2 overflow-hidden rounded-xl border border-amber-200/80 bg-white">
+                            <table class="w-full text-[11px] text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-amber-50/90 text-amber-950 border-b border-amber-200/70">
+                                        <th class="py-1.5 px-2.5 font-bold">内容</th>
+                                        <th class="py-1.5 px-2.5 font-bold text-right whitespace-nowrap">獲得pt</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-slate-700">
+                                    <tr><td class="py-1.5 px-2.5 font-medium">新しいお店を登録</td><td class="py-1.5 px-2.5 text-right font-bold text-teal-700 whitespace-nowrap">+30 pt</td></tr>
+                                    <tr><td class="py-1.5 px-2.5 font-medium">新メニューを追加</td><td class="py-1.5 px-2.5 text-right font-bold text-teal-700 whitespace-nowrap">+20 pt</td></tr>
+                                    <tr><td class="py-1.5 px-2.5 font-medium">既存メニューに情報を追記</td><td class="py-1.5 px-2.5 text-right font-bold text-teal-700 whitespace-nowrap">+15 pt</td></tr>
+                                    <tr class="bg-slate-50/70"><td class="py-1.5 px-2.5">ボーナス：食材情報を入力</td><td class="py-1.5 px-2.5 text-right font-bold text-amber-700 whitespace-nowrap">+5 pt</td></tr>
+                                    <tr class="bg-slate-50/70"><td class="py-1.5 px-2.5">ボーナス：料理・メニュー写真を添付</td><td class="py-1.5 px-2.5 text-right font-bold text-amber-700 whitespace-nowrap">+10 pt</td></tr>
+                                    <tr class="bg-slate-50/70"><td class="py-1.5 px-2.5">ボーナス：メモを15文字以上記入</td><td class="py-1.5 px-2.5 text-right font-bold text-amber-700 whitespace-nowrap">+5 pt</td></tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </div>
@@ -1591,10 +1615,7 @@
                         <h3 class="text-sm font-bold text-slate-900">背景カラーテーマ</h3>
                         <span class="text-[10px] text-slate-500">1回解放すると何度でも切替できます</span>
                     </div>
-                    <div id="themeShopGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-                    <p class="text-[11px] text-slate-500 bg-white/75 border border-indigo-100 rounded-xl px-3 py-2">
-                        ※ポイントの使い道（アイコン枠・限定バッジ・特典など）は今後さらに追加予定です。今のうちから貯めておけます（引継保存にも対応）。
-                    </p>
+                    <div id="themeShopGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
                 </div>
 
                 <!-- ポイント履歴 -->
@@ -1604,7 +1625,7 @@
                 </div>
             </div>
 
-            <div class="px-4 sm:px-5 py-3 safe-bottom border-t border-indigo-100 modal-footer-tint flex items-center justify-between gap-2 shrink-0">
+            <div class="px-4 sm:px-5 py-3 safe-bottom border-t border-indigo-100 modal-footer-tint flex items-center justify-between gap-2 flex-wrap shrink-0">
                 <button type="button" data-action="open-post-from-points" class="inline-flex items-center gap-1 px-3.5 py-2 min-h-[38px] text-xs font-semibold text-white bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-700 hover:to-sky-600 rounded-xl shadow-sm">
                     <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
                     <span>投稿してポイントを貯める</span>
@@ -1615,7 +1636,7 @@
     </div>
 
     <!-- ==================== トースト通知 ==================== -->
-    <div id="toastContainer" role="status" aria-live="polite" class="fixed top-16 right-4 z-[10100] flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toastContainer" role="status" aria-live="polite" class="fixed top-20 sm:top-16 left-3 right-3 sm:left-auto sm:right-4 sm:max-w-sm z-[10100] flex flex-col items-end gap-2 pointer-events-none"></div>
 <!-- ==================== アプリ本体スクリプト ==================== -->
     <script>
     (function () {
@@ -1900,7 +1921,7 @@
             water:    { label: '水あり', warn: false },
             tea_only: { label: 'お茶のみ', warn: true },
             both:     { label: '水/茶', warn: false },
-            unknown:  { label: '要確認', warn: false }
+            unknown:  { label: '不明', warn: false }
         };
 
         const SPICE_LEVELS = [
@@ -2029,7 +2050,7 @@
                 address: '東京都新宿区新宿4-1-9',
                 lat: 35.6898,
                 lng: 139.7022,
-                hours: '店舗による',
+                hours: '不明',
                 websiteUrl: 'https://www.yoshinoya.com/',
                 orderStyle: 'tablet',
                 drinkType: 'unknown',
@@ -2063,7 +2084,7 @@
                 address: '東京都新宿区西新宿1-14-3',
                 lat: 35.6915,
                 lng: 139.6968,
-                hours: '店舗による',
+                hours: '不明',
                 websiteUrl: 'https://www.matsuyafoods.co.jp/matsuya/',
                 orderStyle: 'ticket',
                 drinkType: 'unknown',
@@ -2165,7 +2186,7 @@
                 address: '東京都新宿区新宿3-24-1',
                 lat: 35.6928,
                 lng: 139.7014,
-                hours: '店舗による',
+                hours: '不明',
                 websiteUrl: 'https://www.hanamaruudon.com/',
                 orderStyle: 'verbal',
                 drinkType: 'unknown',
@@ -2249,7 +2270,7 @@
                 address: '東京都渋谷区代々木1-36-1',
                 lat: 35.6832,
                 lng: 139.7019,
-                hours: '店舗による',
+                hours: '不明',
                 websiteUrl: 'https://www.mos.jp/',
                 orderStyle: 'verbal',
                 drinkType: 'water',
@@ -2333,7 +2354,7 @@
                 address: '東京都中央区日本橋2-7-1',
                 lat: 35.6824,
                 lng: 139.7745,
-                hours: '店舗による',
+                hours: '不明',
                 websiteUrl: 'https://www.skylark.co.jp/gusto/',
                 orderStyle: 'tablet',
                 drinkType: 'water',
@@ -2367,7 +2388,7 @@
                 address: '東京都新宿区新宿3-37-12',
                 lat: 35.6897,
                 lng: 139.7036,
-                hours: '店舗による',
+                hours: '不明',
                 websiteUrl: 'https://www.akindo-sushiro.co.jp/',
                 orderStyle: 'tablet',
                 drinkType: 'tea_only',
@@ -2401,7 +2422,7 @@
                 address: '東京都渋谷区宇田川町23-3',
                 lat: 35.6602,
                 lng: 139.7002,
-                hours: '店舗による',
+                hours: '不明',
                 websiteUrl: 'https://www.kurasushi.co.jp/',
                 orderStyle: 'tablet',
                 drinkType: 'tea_only',
@@ -2435,7 +2456,7 @@
                 address: '東京都新宿区西新宿4-31-3',
                 lat: 35.6892,
                 lng: 139.6845,
-                hours: '店舗による',
+                hours: '不明',
                 websiteUrl: 'https://www.ichibanya.co.jp/',
                 orderStyle: 'tablet',
                 drinkType: 'water',
@@ -2469,7 +2490,7 @@
                 address: '東京都新宿区歌舞伎町1-6-3',
                 lat: 35.6939,
                 lng: 139.7031,
-                hours: '店舗による',
+                hours: '不明',
                 websiteUrl: 'https://www.ohsho.co.jp/',
                 orderStyle: 'verbal',
                 drinkType: 'water',
@@ -2503,7 +2524,7 @@
                 address: '東京都新宿区新宿3-17-4',
                 lat: 35.6921,
                 lng: 139.7042,
-                hours: '店舗による',
+                hours: '不明',
                 websiteUrl: 'https://www.misterdonut.jp/',
                 orderStyle: 'verbal',
                 drinkType: 'unknown',
@@ -2586,6 +2607,11 @@
             },
             formatToday: function () {
                 return Util.formatDisplayDate(new Date());
+            },
+            formatShopHours: function (hours) {
+                const s = String(hours || '').trim();
+                if (!s || s === '店舗による' || s === '要確認') return '不明';
+                return s;
             },
             generateId: function (prefix) {
                 try {
@@ -3394,7 +3420,7 @@
                             address: s.address || '',
                             lat: typeof s.lat === 'number' ? s.lat : null,
                             lng: typeof s.lng === 'number' ? s.lng : null,
-                            hours: s.hours || '要確認',
+                            hours: Util.formatShopHours(s.hours),
                             websiteUrl: s.websiteUrl || '',
                             orderStyle: s.orderStyle || 'verbal',
                             drinkType: s.drinkType || 'unknown',
@@ -4246,7 +4272,7 @@
                         address: shopInput.address || '',
                         lat: (typeof shopInput.lat === 'number' && !isNaN(shopInput.lat)) ? shopInput.lat : null,
                         lng: (typeof shopInput.lng === 'number' && !isNaN(shopInput.lng)) ? shopInput.lng : null,
-                        hours: shopInput.hours || '要確認',
+                        hours: Util.formatShopHours(shopInput.hours),
                         websiteUrl: shopInput.websiteUrl || '',
                         orderStyle: shopInput.orderStyle || 'verbal',
                         drinkType: shopInput.drinkType || 'unknown',
@@ -4275,6 +4301,7 @@
                         menuId: menuId,
                         spiceLevel: Util.normalizeSpiceLevel(reportInput.spiceLevel),
                         ingredients: Object.assign({}, reportInput.ingredients || {}),
+                        noApplicableIngredients: !!reportInput.noApplicableIngredients,
                         memo: reportInput.memo,
                         photos: Array.isArray(reportInput.photos) ? reportInput.photos.slice() : [],
                         author: reportInput.author || '匿名ユーザー',
@@ -4332,6 +4359,7 @@
                         menuId: menuId,
                         spiceLevel: Util.normalizeSpiceLevel(reportInput.spiceLevel),
                         ingredients: Object.assign({}, reportInput.ingredients || {}),
+                        noApplicableIngredients: !!reportInput.noApplicableIngredients,
                         memo: reportInput.memo,
                         photos: Array.isArray(reportInput.photos) ? reportInput.photos.slice() : [],
                         author: reportInput.author || '匿名ユーザー',
@@ -4376,6 +4404,7 @@
                         menuId: menuId,
                         spiceLevel: Util.normalizeSpiceLevel(reportInput.spiceLevel),
                         ingredients: Object.assign({}, reportInput.ingredients || {}),
+                        noApplicableIngredients: !!reportInput.noApplicableIngredients,
                         memo: reportInput.memo,
                         photos: Array.isArray(reportInput.photos) ? reportInput.photos.slice() : [],
                         author: reportInput.author || '匿名ユーザー',
@@ -4801,7 +4830,7 @@
                 const parts = [baseName + '+' + base];
                 let bonus = 0;
                 const rep = reportInput || {};
-                if (rep.ingredients && Object.keys(rep.ingredients).length > 0) {
+                if (rep.noApplicableIngredients || (rep.ingredients && Object.keys(rep.ingredients).length > 0)) {
                     bonus += 5;
                     parts.push('食材+5');
                 }
@@ -4846,7 +4875,7 @@
                 cur.activeTheme = themeId;
                 cur.history.unshift({
                     delta: -theme.cost,
-                    label: '背景テーマ「' + theme.name + '」を解放',
+                    label: '背景カラーを解放',
                     date: Util.formatToday()
                 });
                 cur.history = cur.history.slice(0, 30);
@@ -4896,6 +4925,7 @@
             tempFilterMaxSpice: 4,
             tempProfileDislikes: {},
             postIngredientRules: {},
+            postNoApplicableIngredients: false,
             postQuickStatus: 'none',
             postDraftPhotos: [],
             currentPostMode: 'new_shop',
@@ -5568,10 +5598,12 @@
             let minSpice = null;
             let maxSpice = null;
             let spiceReportCount = 0;
+            let noApplicableReportCount = 0;
             const allPhotos = [];
             let latestIso = '';
 
             reports.forEach(function (rep) {
+                if (rep.noApplicableIngredients) noApplicableReportCount += 1;
                 const sp = normalizeSpiceLevel(rep.spiceLevel);
                 if (sp !== null) {
                     spiceReportCount += 1;
@@ -5610,6 +5642,9 @@
 
             Object.keys(ingBuckets).forEach(function (ingId) {
                 const counts = ingBuckets[ingId];
+                if (noApplicableReportCount > 0 && ingId !== 'tea') {
+                    counts.none = (counts.none || 0) + noApplicableReportCount;
+                }
                 const statuses = Object.keys(counts);
                 let worstStatus = statuses[0];
                 statuses.forEach(function (st) {
@@ -5635,6 +5670,7 @@
             return {
                 reports: reports,
                 mergedIngredients: mergedIngredients,
+                hasNoApplicableIngredients: noApplicableReportCount > 0,
                 hasSpiceData: hasSpiceData,
                 minSpice: minSpice,
                 maxSpice: maxSpice,
@@ -5692,6 +5728,7 @@
             const spiceConflict = params.spiceConflict;
             const mergedIngredients = params.mergedIngredients || {};
             const fallbackIngredients = params.fallbackIngredients || {};
+            const hasNoApplicableIngredients = !!params.hasNoApplicableIngredients;
             const drinkType = params.drinkType || 'unknown';
 
             const dangerReasons = [];
@@ -5744,8 +5781,10 @@
                 }
 
                 const mergedInfo = mergedIngredients[ingId] || null;
-                const fromShopFallback = !mergedInfo && !!(fallbackIngredients[ingId] && AVOID_STATUS[fallbackIngredients[ingId]]);
-                const stKey = mergedInfo ? mergedInfo.worstStatus : (fromShopFallback ? fallbackIngredients[ingId] : null);
+                const fromShopFallback = !mergedInfo && !hasNoApplicableIngredients && !!(fallbackIngredients[ingId] && AVOID_STATUS[fallbackIngredients[ingId]]);
+                const stKey = mergedInfo
+                    ? mergedInfo.worstStatus
+                    : (hasNoApplicableIngredients ? 'none' : (fromShopFallback ? fallbackIngredients[ingId] : null));
 
                 if (!stKey || !AVOID_STATUS[stKey]) {
                     unknownReasons.push(ingName + '：未確認');
@@ -5852,6 +5891,7 @@
                     maxSpice: agg.maxSpice,
                     spiceConflict: agg.spiceConflict,
                     mergedIngredients: agg.mergedIngredients,
+                    hasNoApplicableIngredients: agg.hasNoApplicableIngredients,
                     fallbackIngredients: shop.shopIngredients || {},
                     drinkType: shop.drinkType
                 });
@@ -6047,6 +6087,7 @@
                     maxSpice: agg.maxSpice,
                     spiceConflict: agg.spiceConflict,
                     mergedIngredients: agg.mergedIngredients,
+                    hasNoApplicableIngredients: agg.hasNoApplicableIngredients,
                     fallbackIngredients: shop.shopIngredients || {},
                     drinkType: shop.drinkType
                 });
@@ -6167,6 +6208,7 @@
                             maxSpice: agg.maxSpice,
                             spiceConflict: agg.spiceConflict,
                             mergedIngredients: agg.mergedIngredients,
+                            hasNoApplicableIngredients: agg.hasNoApplicableIngredients,
                             fallbackIngredients: shop.shopIngredients || {},
                             drinkType: shop.drinkType
                         });
@@ -6380,25 +6422,60 @@
             safeCreateIcons();
         }
 
+        function closePartyModeMenu() {
+            const menu = document.getElementById('partyModeDropdownMenu');
+            const btn = document.getElementById('partyModeDropdownBtn');
+            if (menu) menu.classList.add('hidden');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        }
+
+        function togglePartyModeMenu() {
+            const menu = document.getElementById('partyModeDropdownMenu');
+            const btn = document.getElementById('partyModeDropdownBtn');
+            if (!menu) return;
+            const willOpen = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !willOpen);
+            if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            if (willOpen) safeCreateIcons();
+        }
+
         function updateSearchPartyModeUI() {
             const isGroup = AppState.searchPartyMode === 'group';
-            const soloBtn = document.getElementById('partyModeSoloBtn');
-            const groupBtn = document.getElementById('partyModeGroupBtn');
+            const dropBtn = document.getElementById('partyModeDropdownBtn');
+            const dropLbl = document.getElementById('partyModeDropdownLabel');
+            const dropIcon = document.getElementById('partyModeDropdownIcon');
+            const soloItem = document.getElementById('partyMenuSoloItem');
+            const groupItem = document.getElementById('partyMenuGroupItem');
+            const soloChk = document.getElementById('partyMenuSoloCheck');
+            const groupChk = document.getElementById('partyMenuGroupCheck');
             const soloFilters = document.getElementById('soloOnlyFilters');
 
-            if (soloBtn && groupBtn) {
-                soloBtn.setAttribute('aria-pressed', !isGroup ? 'true' : 'false');
-                groupBtn.setAttribute('aria-pressed', isGroup ? 'true' : 'false');
-                soloBtn.className = !isGroup
-                    ? 'px-2.5 py-1 min-h-[30px] rounded-full text-[11px] font-bold bg-white text-teal-800 shadow-sm transition'
-                    : 'px-2.5 py-1 min-h-[30px] rounded-full text-[11px] font-semibold text-slate-700 hover:text-slate-900 transition';
-                groupBtn.className = isGroup
-                    ? 'px-2.5 py-1 min-h-[30px] rounded-full text-[11px] font-bold bg-indigo-600 text-white shadow-sm transition'
-                    : 'px-2.5 py-1 min-h-[30px] rounded-full text-[11px] font-semibold text-slate-700 hover:text-slate-900 transition';
+            if (dropLbl) dropLbl.textContent = isGroup ? 'みんなで探す' : 'ひとりで探す';
+            if (dropBtn) {
+                dropBtn.className = isGroup
+                    ? 'flex items-center gap-1 px-2.5 sm:px-3 py-1.5 min-h-[34px] rounded-full text-[11px] sm:text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-600 shadow-sm transition active:scale-95'
+                    : 'flex items-center gap-1 px-2.5 sm:px-3 py-1.5 min-h-[34px] rounded-full text-[11px] sm:text-xs font-bold bg-white/95 hover:bg-teal-50 text-teal-900 border border-teal-300/90 shadow-sm transition active:scale-95';
             }
+            if (dropIcon) {
+                dropIcon.setAttribute('data-lucide', isGroup ? 'users' : 'user');
+                dropIcon.setAttribute('class', 'w-3.5 h-3.5 shrink-0 ' + (isGroup ? 'text-white' : 'text-teal-600'));
+            }
+            if (soloItem && groupItem) {
+                soloItem.setAttribute('aria-checked', !isGroup ? 'true' : 'false');
+                groupItem.setAttribute('aria-checked', isGroup ? 'true' : 'false');
+                soloItem.className = !isGroup
+                    ? 'w-full px-3 py-2 rounded-xl text-left text-xs font-bold text-teal-900 bg-teal-50 flex items-center justify-between gap-2 transition'
+                    : 'w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-700 hover:bg-teal-50 flex items-center justify-between gap-2 transition';
+                groupItem.className = isGroup
+                    ? 'w-full px-3 py-2 rounded-xl text-left text-xs font-bold text-indigo-900 bg-indigo-50 flex items-center justify-between gap-2 transition'
+                    : 'w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-700 hover:bg-indigo-50 flex items-center justify-between gap-2 transition';
+            }
+            if (soloChk) soloChk.classList.toggle('hidden', isGroup);
+            if (groupChk) groupChk.classList.toggle('hidden', !isGroup);
             if (soloFilters) {
                 soloFilters.classList.toggle('hidden', isGroup);
             }
+            safeCreateIcons();
         }
 
         function updateSearchModeUI() {
@@ -6422,16 +6499,34 @@
             }
         }
 
+        function updateProfileSavedBtnUI() {
+            const cnt = Array.isArray(AppState.userProfile.favorites) ? AppState.userProfile.favorites.length : 0;
+            const cntEl = document.getElementById('profileSavedCount');
+            const btnEl = document.getElementById('profileSavedShopsBtn');
+            const lblEl = document.getElementById('profileSavedShopsLabel');
+            if (cntEl) cntEl.textContent = String(cnt);
+            if (btnEl) {
+                const active = !!AppState.activeFilter.favoritesOnly;
+                btnEl.setAttribute('aria-pressed', active ? 'true' : 'false');
+                btnEl.className = active
+                    ? 'inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 border border-slate-900 transition'
+                    : 'inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-semibold text-slate-800 bg-slate-50 hover:bg-slate-100 border border-slate-200 transition';
+            }
+            if (lblEl) {
+                lblEl.innerHTML = (AppState.activeFilter.favoritesOnly ? '保存のみ表示中（' : '保存したお店（') + '<span id="profileSavedCount">' + cnt + '</span>）';
+            }
+        }
+
         function updateFilterToolbarUI() {
             const myBtn = document.getElementById('applyMyProfileBtn');
             const myLbl = document.getElementById('applyMyProfileLabel');
             if (myBtn && myLbl) {
                 myBtn.setAttribute('aria-pressed', AppState.activeFilter.useMyProfile ? 'true' : 'false');
                 if (AppState.activeFilter.useMyProfile) {
-                    myBtn.className = 'shrink-0 flex items-center gap-1 px-3 py-1.5 min-h-[34px] rounded-full text-xs font-semibold border transition bg-gradient-to-r from-teal-600 to-cyan-500 text-white border-teal-600 shadow-sm';
+                    myBtn.className = 'shrink-0 flex items-center gap-1 px-2.5 sm:px-3 py-1.5 min-h-[34px] rounded-full text-[11px] sm:text-xs font-semibold border transition bg-gradient-to-r from-teal-600 to-cyan-500 text-white border-teal-600 shadow-sm';
                     myLbl.textContent = 'マイ偏食 ON';
                 } else {
-                    myBtn.className = 'shrink-0 flex items-center gap-1 px-3 py-1.5 min-h-[34px] rounded-full text-xs font-semibold border transition bg-white/90 text-teal-900 border-teal-200 hover:bg-teal-50';
+                    myBtn.className = 'shrink-0 flex items-center gap-1 px-2.5 sm:px-3 py-1.5 min-h-[34px] rounded-full text-[11px] sm:text-xs font-semibold border transition bg-white/95 text-teal-900 border-teal-200 hover:bg-teal-50';
                     myLbl.textContent = 'マイ偏食 OFF';
                 }
             }
@@ -6448,19 +6543,13 @@
                 }
             }
 
-            const favBtn = document.getElementById('favoriteOnlyBtn');
-            if (favBtn) {
-                favBtn.setAttribute('aria-pressed', AppState.activeFilter.favoritesOnly ? 'true' : 'false');
-                favBtn.className = AppState.activeFilter.favoritesOnly
-                    ? 'shrink-0 flex items-center gap-1 px-3 py-1.5 min-h-[34px] rounded-full text-xs font-semibold bg-slate-900 text-white border border-slate-900 transition'
-                    : 'shrink-0 flex items-center gap-1 px-3 py-1.5 min-h-[34px] rounded-full text-xs font-medium bg-white/90 border border-slate-300 text-slate-700 hover:bg-slate-50 transition';
-            }
+            const clearFavBtn = document.getElementById('clearFavoriteOnlyBtn');
+            if (clearFavBtn) clearFavBtn.classList.toggle('hidden', !AppState.activeFilter.favoritesOnly);
+            updateProfileSavedBtnUI();
 
             const hasArea = !!AppState.activeFilter.areaBounds;
             const clearAreaBtn = document.getElementById('clearAreaBoundBtn');
-            const areaNote = document.getElementById('areaBoundMiniNote');
             if (clearAreaBtn) clearAreaBtn.classList.toggle('hidden', !hasArea);
-            if (areaNote) areaNote.classList.toggle('hidden', !hasArea);
 
             const hasAny = (AppState.searchPartyMode === 'solo' && (AppState.activeFilter.useMyProfile || manualCount > 0 || AppState.activeFilter.maxSpice < 4)) ||
                 AppState.activeFilter.favoritesOnly || AppState.activeFilter.searchText !== '' ||
@@ -6983,6 +7072,14 @@
 
             const safeMenus = ev.menuEvals.filter(function (m) { return m.status === 'safe'; }).length;
             const totalMenus = shop.menus ? shop.menus.length : 0;
+            const hasStats = totalMenus > 0 || ev.totalReports > 0;
+            const actionsHtml =
+                '<div class="flex items-center gap-1.5 shrink-0 text-[11px]">' +
+                    (typeof shop.lat === 'number' && typeof shop.lng === 'number'
+                        ? '<button type="button" data-action="focus-shop-map" data-shop-id="' + escapeHtml(shop.id) + '" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">地図</button>'
+                        : '') +
+                    '<span class="text-teal-700 font-semibold flex items-center">詳細<i data-lucide="chevron-right" class="w-3.5 h-3.5" aria-hidden="true"></i></span>' +
+                '</div>';
 
             const card = document.createElement('article');
             card.setAttribute('data-action', 'open-shop-detail');
@@ -6990,41 +7087,40 @@
             card.setAttribute('data-shop-card-id', shop.id);
             card.className = 'shop-card rounded-2xl border border-l-4 ' + getLeftAccentClass(ev.overallStatus) + ' ' +
                 (AppState.selectedShopId === shop.id ? 'border-teal-500 ring-2 ring-teal-200/90' : 'border-indigo-100/90 hover:border-teal-300') +
-                ' px-3.5 py-3 transition duration-150 cursor-pointer';
+                ' px-3 py-2 transition duration-150 cursor-pointer';
 
             card.innerHTML =
                 '<div class="flex items-start justify-between gap-2">' +
-                    '<div class="min-w-0">' +
-                        '<div class="flex items-center gap-1.5 flex-wrap mb-1">' +
+                    '<div class="min-w-0 flex-1">' +
+                        '<div class="flex items-center gap-1.5 flex-wrap mb-0.5">' +
                             getStatusBadgeHtml(ev.overallStatus) +
                             '<span class="text-[11px] text-slate-600">' + escapeHtml(shop.category) + '</span>' +
                             (ev.hasConflict ? '<span class="text-[10px] px-1.5 py-0.5 rounded-md bg-violet-100 text-violet-900 font-semibold">報告差あり</span>' : '') +
                             (ev.distanceKm !== null ? '<span class="text-[11px] text-blue-700 font-semibold">' + Util.formatDistance(ev.distanceKm) + '</span>' : '') +
                         '</div>' +
                         '<h3 class="text-sm font-bold text-slate-900 leading-snug truncate">' + escapeHtml(shop.name) + '</h3>' +
-                        (locHint ? '<div class="mt-0.5 flex items-center gap-1 text-[11px] text-slate-600 min-w-0"><i data-lucide="map-pin" class="w-3 h-3 text-teal-600/80 shrink-0" aria-hidden="true"></i><span class="truncate">' + escapeHtml(locHint) + '</span></div>' : '') +
                     '</div>' +
-                    '<button type="button" data-action="toggle-favorite" data-shop-id="' + escapeHtml(shop.id) + '" class="p-1.5 min-w-[34px] min-h-[34px] flex items-center justify-center rounded-full hover:bg-slate-100 ' + (isFav ? 'text-teal-600' : 'text-slate-400') + ' shrink-0" aria-label="' + (isFav ? '保存を解除' : 'お気に入りに保存') + '">' +
+                    '<button type="button" data-action="toggle-favorite" data-shop-id="' + escapeHtml(shop.id) + '" class="p-1 min-w-[28px] min-h-[28px] flex items-center justify-center rounded-full hover:bg-slate-100 ' + (isFav ? 'text-teal-600' : 'text-slate-400') + ' shrink-0" aria-label="' + (isFav ? '保存を解除' : 'お気に入りに保存') + '">' +
                         '<i data-lucide="bookmark" class="w-4 h-4 ' + (isFav ? 'fill-current' : '') + '" aria-hidden="true"></i>' +
                     '</button>' +
                 '</div>' +
-                '<div class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-slate-600">' +
-                    '<span class="inline-flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3 text-slate-400" aria-hidden="true"></i>' + escapeHtml(shop.hours || '要確認') + '</span>' +
-                    '<span class="inline-flex items-center gap-1 ' + (orderInfo.silent ? 'text-teal-800 font-semibold' : '') + '"><i data-lucide="' + orderInfo.icon + '" class="w-3 h-3" aria-hidden="true"></i>' + orderInfo.label + '</span>' +
-                    (drinkInfo.warn ? '<span class="inline-flex items-center gap-1 text-amber-800 font-semibold"><i data-lucide="cup-soda" class="w-3 h-3" aria-hidden="true"></i>' + drinkInfo.label + '</span>' : '') +
-                '</div>' +
-                (tags.length > 0 ? '<div class="mt-2 flex flex-wrap gap-1">' + tags.join('') + '</div>' : '') +
-                '<div class="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px]">' +
-                    '<span class="text-slate-600 truncate">メニュー' + totalMenus + '件 · 投稿' + ev.totalReports + '件' +
-                        (safeMenus > 0 ? ' <span class="text-emerald-700 font-semibold">(' + safeMenus + 'OK)</span>' : '') +
-                    '</span>' +
-                    '<div class="flex items-center gap-1.5 shrink-0">' +
-                        (typeof shop.lat === 'number' && typeof shop.lng === 'number'
-                            ? '<button type="button" data-action="focus-shop-map" data-shop-id="' + escapeHtml(shop.id) + '" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">地図</button>'
-                            : '') +
-                        '<span class="text-teal-700 font-semibold flex items-center">詳細<i data-lucide="chevron-right" class="w-3.5 h-3.5" aria-hidden="true"></i></span>' +
+                '<div class="mt-1 flex items-center justify-between gap-2 text-[11px] text-slate-600">' +
+                    '<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">' +
+                        (locHint ? '<span class="inline-flex items-center gap-0.5 min-w-0 max-w-[160px]"><i data-lucide="map-pin" class="w-3 h-3 text-teal-600/80 shrink-0" aria-hidden="true"></i><span class="truncate">' + escapeHtml(locHint) + '</span></span>' : '') +
+                        '<span class="inline-flex items-center gap-0.5 shrink-0 ' + (orderInfo.silent ? 'text-teal-800 font-semibold' : '') + '"><i data-lucide="' + orderInfo.icon + '" class="w-3 h-3" aria-hidden="true"></i>' + orderInfo.label + '</span>' +
+                        (drinkInfo.warn ? '<span class="inline-flex items-center gap-0.5 shrink-0 text-amber-800 font-semibold"><i data-lucide="cup-soda" class="w-3 h-3" aria-hidden="true"></i>' + drinkInfo.label + '</span>' : '') +
                     '</div>' +
-                '</div>';
+                    (!hasStats ? actionsHtml : '') +
+                '</div>' +
+                (tags.length > 0 ? '<div class="mt-1.5 flex flex-wrap gap-1">' + tags.join('') + '</div>' : '') +
+                (hasStats
+                    ? '<div class="mt-1.5 pt-1 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px]">' +
+                        '<span class="text-slate-600 truncate">メニュー' + totalMenus + '件 · 投稿' + ev.totalReports + '件' +
+                            (safeMenus > 0 ? ' <span class="text-emerald-700 font-semibold">(' + safeMenus + 'OK)</span>' : '') +
+                        '</span>' +
+                        actionsHtml +
+                    '</div>'
+                    : '');
 
             return card;
         }
@@ -7249,7 +7345,6 @@
                         '<div class="text-sm font-bold text-slate-900 truncate">' + escapeHtml(shop.name) + '</div>' +
                         (addrText ? '<div class="mt-0.5 flex items-center gap-1 text-[11px] text-slate-600 min-w-0"><i data-lucide="map-pin" class="w-3 h-3 text-teal-600/80 shrink-0" aria-hidden="true"></i><span class="truncate">' + escapeHtml(addrText) + '</span></div>' : '') +
                         '<div class="mt-1 flex items-center gap-2.5 text-[11px] text-slate-600 flex-wrap">' +
-                            '<span>' + escapeHtml(shop.hours || '要確認') + '</span>' +
                             '<span class="' + (orderInfo.silent ? 'text-teal-800 font-semibold' : '') + '">' + orderInfo.label + '</span>' +
                             (drinkInfo.warn ? '<span class="text-amber-800 font-semibold">' + drinkInfo.label + '</span>' : '') +
                         '</div>' +
@@ -7527,7 +7622,10 @@
                         spiceBadgeHtml = '<span class="text-[10px] font-medium px-2 py-0.5 rounded-md ' + spiceObj.color + '">' + spiceLabel + '</span>';
                     }
 
-                    const ingChips = Object.keys(agg.mergedIngredients).map(function (ingId) {
+                    const noAppChip = agg.hasNoApplicableIngredients
+                        ? '<span class="text-[10px] px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200 font-bold">✓ 該当食材なし（登録食材不使用）</span>'
+                        : '';
+                    const ingChips = noAppChip + Object.keys(agg.mergedIngredients).map(function (ingId) {
                         const info = agg.mergedIngredients[ingId];
                         const st = AVOID_STATUS[info.worstStatus];
                         const name = INGREDIENT_MAP[ingId] ? INGREDIENT_MAP[ingId].name : ingId;
@@ -7584,10 +7682,11 @@
                         const repSpice = normalizeSpiceLevel(rep.spiceLevel);
                         const repSpiceText = repSpice === null ? '辛さ未確認' : ('辛さLv' + repSpice);
                         const pendingBadge = rep.status === 'pending' ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">承認待ち</span>' : '';
+                        const noAppRepBadge = rep.noApplicableIngredients ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold">該当食材なし</span>' : '';
                         return '<div class="bg-slate-50/95 border border-slate-200/80 rounded-xl p-2.5 space-y-1.5">' +
-                            '<p class="text-xs text-slate-800 leading-relaxed">' + escapeHtml(rep.memo) + '</p>' +
+                            (rep.memo ? '<p class="text-xs text-slate-800 leading-relaxed">' + escapeHtml(rep.memo) + '</p>' : '') +
                             '<div class="flex items-center justify-between gap-2 text-[10px] text-slate-600 flex-wrap">' +
-                                '<span class="flex items-center gap-1 flex-wrap">' + pendingBadge + escapeHtml(rep.author || '匿名') + ' · ' + escapeHtml(Util.formatDisplayDate(rep.createdAt)) + ' · ' + repSpiceText + '</span>' +
+                                '<span class="flex items-center gap-1 flex-wrap">' + pendingBadge + noAppRepBadge + escapeHtml(rep.author || '匿名') + ' · ' + escapeHtml(Util.formatDisplayDate(rep.createdAt)) + ' · ' + repSpiceText + '</span>' +
                                 '<div class="flex items-center gap-1.5">' +
                                     '<button type="button" data-action="toggle-report-like" data-shop-id="' + escapeHtml(shop.id) + '" data-report-id="' + escapeHtml(rep.id) + '" aria-pressed="' + (isLiked ? 'true' : 'false') + '" class="inline-flex items-center gap-1 px-2 py-1 rounded-md border ' + (isLiked ? 'bg-teal-50 border-teal-300 text-teal-900 font-bold' : 'bg-white border-slate-200 text-slate-600') + '">' +
                                         '<i data-lucide="thumbs-up" class="w-3 h-3" aria-hidden="true"></i><span>' + likeCount + '</span>' +
@@ -7697,7 +7796,7 @@
             document.getElementById('shopDetailBody').innerHTML =
                 '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white/90 p-3.5 rounded-2xl border border-indigo-100 text-xs shadow-sm">' +
                     '<div class="space-y-1.5">' +
-                        '<div class="flex items-center gap-2 text-slate-700"><i data-lucide="clock" class="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true"></i><span>営業時間: <strong>' + escapeHtml(shop.hours || '要確認') + '</strong></span></div>' +
+                        '<div class="flex items-center gap-2 text-slate-700"><i data-lucide="clock" class="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true"></i><span>営業時間: <strong>' + escapeHtml(Util.formatShopHours(shop.hours)) + '</strong></span></div>' +
                         '<div class="flex items-center gap-2 text-slate-700"><i data-lucide="' + orderInfo.icon + '" class="w-4 h-4 text-teal-600 shrink-0" aria-hidden="true"></i><span>注文: <strong>' + orderInfo.label + '</strong></span></div>' +
                         '<div class="flex items-center gap-2 ' + (drinkInfo.warn ? 'text-amber-900 font-semibold' : 'text-slate-700') + '"><i data-lucide="cup-soda" class="w-4 h-4 ' + (drinkInfo.warn ? 'text-amber-600' : 'text-slate-400') + ' shrink-0" aria-hidden="true"></i><span>無料ドリンク: <strong>' + drinkInfo.label + '</strong>' + (drinkInfo.warn ? '（水は店員確認）' : '') + '</span></div>' +
                     '</div>' +
@@ -7790,6 +7889,7 @@
 
         // --- 検索モード・複数人参加者操作 ---
         function setSearchPartyMode(mode) {
+            closePartyModeMenu();
             AppState.searchPartyMode = (mode === 'group') ? 'group' : 'solo';
             hideMapMiniCard();
             updateSearchPartyModeUI();
@@ -7977,6 +8077,16 @@
             renderShops();
         }
 
+        function toggleFavoriteFromProfile() {
+            AppState.activeFilter.favoritesOnly = !AppState.activeFilter.favoritesOnly;
+            closeModal('profileModal');
+            if (AppState.activeFilter.favoritesOnly && AppState.isMobileMapView) {
+                toggleMobileView();
+            }
+            renderShops();
+            showToast(AppState.activeFilter.favoritesOnly ? '保存したお店のみ表示しています' : '保存絞り込みを解除しました', 'info');
+        }
+
         function clearAreaBoundFilter() {
             AppState.activeFilter.areaBounds = null;
             renderShops();
@@ -7998,10 +8108,8 @@
             AppState.activeFilter.areaBounds = null;
 
             const dSearch = document.getElementById('desktopSearchInput');
-            const mSearch = document.getElementById('mobileSearchInput');
             const cBtn = document.getElementById('clearSearchBtn');
             if (dSearch) dSearch.value = '';
-            if (mSearch) mSearch.value = '';
             if (cBtn) cBtn.classList.add('hidden');
             renderGenreFilterBar();
             renderShops();
@@ -8052,11 +8160,22 @@
             }).join('') || '<div class="text-xs text-slate-500 text-center py-6">該当する食材がありません</div>';
         }
 
+        function updateFilterSaveToProfileBtnLabel() {
+            const chk = document.getElementById('filterSaveToProfileCheck');
+            const btn = document.getElementById('applyFilterModalBtn');
+            if (btn) {
+                btn.textContent = (chk && chk.checked) ? '保存して絞り込む' : '絞り込む';
+            }
+        }
+
         function openFilterModal() {
             AppState.tempFilterIngredients = Object.assign({}, AppState.activeFilter.manualIngredients);
             AppState.tempFilterMaxSpice = typeof AppState.activeFilter.maxSpice === 'number' ? AppState.activeFilter.maxSpice : 4;
             const spEl = document.getElementById('filterModalSpiceSelect');
             if (spEl) spEl.value = String(AppState.tempFilterMaxSpice);
+            const saveChk = document.getElementById('filterSaveToProfileCheck');
+            if (saveChk) saveChk.checked = false;
+            updateFilterSaveToProfileBtnLabel();
             document.getElementById('filterIngredientSearch').value = '';
             renderCategoryJumpTabs('filterCategoryTabs', 'fcat');
             renderFilterIngredients();
@@ -8070,11 +8189,32 @@
             document.getElementById('tempFilterCount').textContent = String(Object.keys(AppState.tempFilterIngredients).length);
         }
 
-        function applyFilterModal() {
+        async function applyFilterModal() {
             const spEl = document.getElementById('filterModalSpiceSelect');
             const parsedSpice = spEl ? Number(spEl.value) : AppState.tempFilterMaxSpice;
+            const cleanSpice = isNaN(parsedSpice) ? 4 : parsedSpice;
+            const saveChk = document.getElementById('filterSaveToProfileCheck');
+
+            if (saveChk && saveChk.checked) {
+                AppState.userProfile.dislikes = Object.assign({}, AppState.tempFilterIngredients);
+                AppState.userProfile.spiceLimit = cleanSpice;
+                try {
+                    await ProfileRepository.saveProfile(AppState.userProfile);
+                    AppState.activeFilter.useMyProfile = true;
+                    AppState.activeFilter.manualIngredients = {};
+                    AppState.activeFilter.maxSpice = 4;
+                    renderGroupSearchPanel();
+                    closeModal('filterModal');
+                    renderShops();
+                    showToast('絞り込み設定をマイ偏食に保存して反映しました', 'success');
+                } catch (err) {
+                    showToast((err && err.message) || 'プロフィールの保存に失敗しました', 'error');
+                }
+                return;
+            }
+
             AppState.activeFilter.manualIngredients = Object.assign({}, AppState.tempFilterIngredients);
-            AppState.activeFilter.maxSpice = isNaN(parsedSpice) ? 4 : parsedSpice;
+            AppState.activeFilter.maxSpice = cleanSpice;
             closeModal('filterModal');
             renderShops();
         }
@@ -8093,6 +8233,7 @@
             }
 
             updateMyPostsCountUI();
+            updateProfileSavedBtnUI();
             renderSavedSharedProfiles();
             renderCategoryJumpTabs('profileCategoryTabs', 'pcat');
             renderProfileIngredients();
@@ -8729,6 +8870,7 @@
 
             AppState.currentPostMode = (mode === 'add_menu' || mode === 'add_report') ? 'add_menu' : 'new_shop';
             AppState.postIngredientRules = {};
+            AppState.postNoApplicableIngredients = false;
             AppState.postQuickStatus = 'none';
             AppState.postDraftPhotos = [];
             renderPostIngredientRules();
@@ -8919,8 +9061,17 @@
             renderPostQuickPicker();
         }
 
+        function togglePostNoApplicableIngredients() {
+            AppState.postNoApplicableIngredients = !AppState.postNoApplicableIngredients;
+            if (AppState.postNoApplicableIngredients) {
+                AppState.postIngredientRules = {};
+            }
+            renderPostIngredientRules();
+        }
+
         function togglePostQuickIngredient(ingId) {
             if (!INGREDIENT_MAP[ingId]) return;
+            AppState.postNoApplicableIngredients = false;
             const stKey = AppState.postQuickStatus || 'none';
             if (AppState.postIngredientRules[ingId] === stKey) {
                 delete AppState.postIngredientRules[ingId];
@@ -8963,6 +9114,7 @@
             const ingId = document.getElementById('postIngSelect').value;
             const status = document.getElementById('postIngStatus').value;
             if (!ingId || !AVOID_STATUS[status]) return;
+            AppState.postNoApplicableIngredients = false;
             AppState.postIngredientRules[ingId] = status;
             renderPostIngredientRules();
         }
@@ -8974,8 +9126,21 @@
 
         function renderPostIngredientRules() {
             renderPostQuickPicker();
+            const noBtn = document.getElementById('postNoApplicableIngBtn');
+            if (noBtn) {
+                const active = !!AppState.postNoApplicableIngredients;
+                noBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                noBtn.className = active
+                    ? 'w-full py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                    : 'w-full py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-emerald-50 hover:border-emerald-300';
+            }
+
             const box = document.getElementById('postIngredientRulesList');
             const keys = Object.keys(AppState.postIngredientRules);
+            if (AppState.postNoApplicableIngredients) {
+                box.innerHTML = '<span class="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-300 font-bold">✓ 該当食材なし（88食材すべて不使用）<button type="button" data-action="toggle-post-no-applicable" class="ml-0.5 font-bold hover:text-rose-700" aria-label="該当食材なしを解除">×</button></span>';
+                return;
+            }
             if (keys.length === 0) {
                 box.innerHTML = '<span class="text-[11px] text-slate-400">未追加</span>';
                 return;
@@ -9076,6 +9241,7 @@
             const reportInput = {
                 spiceLevel: spiceLevel,
                 ingredients: Object.assign({}, AppState.postIngredientRules),
+                noApplicableIngredients: !!AppState.postNoApplicableIngredients,
                 memo: memo,
                 photos: AppState.postDraftPhotos.slice(),
                 author: AppState.userProfile.nickname || '匿名ユーザー'
@@ -9162,7 +9328,7 @@
                             address: address,
                             lat: coords.lat,
                             lng: coords.lng,
-                            hours: document.getElementById('postShopHours').value.trim().slice(0, CONFIG.LIMITS.maxHoursLength) || '要確認',
+                            hours: Util.formatShopHours(document.getElementById('postShopHours').value.trim().slice(0, CONFIG.LIMITS.maxHoursLength)),
                             websiteUrl: siteUrl,
                             orderStyle: document.getElementById('postOrderStyle').value,
                             drinkType: document.getElementById('postDrinkType').value,
@@ -9419,9 +9585,10 @@
                 AppState._searchDebounceTimer = null;
             }
             AppState.activeFilter.searchText = '';
-            document.getElementById('desktopSearchInput').value = '';
-            document.getElementById('mobileSearchInput').value = '';
-            document.getElementById('clearSearchBtn').classList.add('hidden');
+            const dInp = document.getElementById('desktopSearchInput');
+            const cBtn = document.getElementById('clearSearchBtn');
+            if (dInp) dInp.value = '';
+            if (cBtn) cBtn.classList.add('hidden');
             renderShops();
         }
 
@@ -9596,10 +9763,8 @@
             closeModal('chainsModal');
             AppState.activeFilter.searchText = chainName || '';
             const deskSearch = document.getElementById('desktopSearchInput');
-            const mobSearch = document.getElementById('mobileSearchInput');
             const clearBtn = document.getElementById('clearSearchBtn');
             if (deskSearch) deskSearch.value = chainName || '';
-            if (mobSearch) mobSearch.value = chainName || '';
             if (clearBtn) clearBtn.classList.toggle('hidden', !chainName);
             renderShops();
             showToast('「' + chainName + '」の店舗を絞り込みました', 'info');
@@ -9658,11 +9823,6 @@
 
         function updateMyPostsCountUI() {
             const data = collectMyPosts();
-            const barBadge = document.getElementById('myPostsCountBadge');
-            if (barBadge) {
-                barBadge.textContent = String(data.total);
-                barBadge.classList.toggle('hidden', data.total === 0);
-            }
             const profCnt = document.getElementById('profileMyPostsCount');
             if (profCnt) profCnt.textContent = String(data.total);
         }
@@ -9909,6 +10069,11 @@
         // --- data-action イベント委譲（onclick属性の文字列連結を廃止） ---
         function bindDelegatedEvents() {
             document.addEventListener('click', function (event) {
+                // プルダウンメニュー外クリックで閉じる
+                if (event.target && event.target.closest && !event.target.closest('#partyModeDropdownWrap')) {
+                    closePartyModeMenu();
+                }
+
                 // モーダル背景クリック閉じ
                 if (event.target && event.target.dataset && event.target.dataset.modalBackdrop) {
                     closeModal(event.target.dataset.modalBackdrop);
@@ -9926,10 +10091,14 @@
                         openPostModal(trigger.dataset.mode || 'new_shop', trigger.dataset.shopId || '', trigger.dataset.menuId || '');
                         break;
                     case 'open-profile': openProfileModal(); break;
+                    case 'toggle-party-mode-menu': togglePartyModeMenu(); break;
                     case 'set-party-mode': setSearchPartyMode(trigger.dataset.mode); break;
                     case 'toggle-my-profile': toggleMyProfileFilter(); break;
                     case 'open-filter': openFilterModal(); break;
-                    case 'open-chains-modal': openChainsModal(); break;
+                    case 'open-chains-modal':
+                        closePartyModeMenu();
+                        openChainsModal();
+                        break;
                     case 'search-chain-on-map': searchChainOnMap(trigger.dataset.chainName); break;
                     case 'open-chain-rep':
                         closeModal('chainsModal');
@@ -9955,6 +10124,7 @@
                     case 'save-companion-profile': saveCompanionProfile(); break;
                     case 'quick-add-group-participant': quickAddGroupParticipant(trigger.dataset.spId); break;
                     case 'toggle-favorite-only': toggleFavoriteOnly(); break;
+                    case 'toggle-favorite-from-profile': toggleFavoriteFromProfile(); break;
                     case 'clear-area-bound': clearAreaBoundFilter(); break;
                     case 'reset-all-filters': resetAllFilters(); break;
                     case 'set-search-mode': setSearchMode(trigger.dataset.mode); break;
@@ -10082,6 +10252,7 @@
                     case 'set-post-mode': setPostMode(trigger.dataset.mode); break;
                     case 'pick-post-existing-menu': pickPostExistingMenu(trigger.dataset.menuName || ''); break;
                     case 'start-pick-location': startPickLocationMode(); break;
+                    case 'toggle-post-no-applicable': togglePostNoApplicableIngredients(); break;
                     case 'set-post-quick-status': setPostQuickStatus(trigger.dataset.status); break;
                     case 'toggle-post-quick-ing': togglePostQuickIngredient(trigger.dataset.ingId); break;
                     case 'add-post-ingredient': addPostIngredientRule(); break;
@@ -10102,6 +10273,7 @@
                         break;
                     }
                     case 'open-points': openPointsModal(); break;
+                    case 'toggle-points-howto': togglePointsHowTo(); break;
                     case 'open-post-from-points':
                         closeModal('pointsModal');
                         openPostModal('new_shop', '', '');
@@ -10118,12 +10290,10 @@
 
             // 入力・変更イベントの一括バインド
             const deskSearch = document.getElementById('desktopSearchInput');
-            const mobSearch = document.getElementById('mobileSearchInput');
             const clearBtn = document.getElementById('clearSearchBtn');
             const onSearchInput = function (val) {
                 AppState.activeFilter.searchText = val;
                 if (deskSearch && deskSearch.value !== val) deskSearch.value = val;
-                if (mobSearch && mobSearch.value !== val) mobSearch.value = val;
                 if (clearBtn) clearBtn.classList.toggle('hidden', val === '');
                 if (AppState._searchDebounceTimer) clearTimeout(AppState._searchDebounceTimer);
                 AppState._searchDebounceTimer = setTimeout(function () {
@@ -10137,7 +10307,6 @@
                 }, 180);
             };
             if (deskSearch) deskSearch.addEventListener('input', function (e) { onSearchInput(e.target.value); });
-            if (mobSearch) mobSearch.addEventListener('input', function (e) { onSearchInput(e.target.value); });
 
             const filterModalSpice = document.getElementById('filterModalSpiceSelect');
             if (filterModalSpice) filterModalSpice.addEventListener('change', function (e) {
@@ -10153,6 +10322,9 @@
 
             const fSearch = document.getElementById('filterIngredientSearch');
             if (fSearch) fSearch.addEventListener('input', renderFilterIngredients);
+
+            const fSaveChk = document.getElementById('filterSaveToProfileCheck');
+            if (fSaveChk) fSaveChk.addEventListener('change', updateFilterSaveToProfileBtnLabel);
 
             const pSearch = document.getElementById('profileIngredientSearch');
             if (pSearch) pSearch.addEventListener('input', renderProfileIngredients);
@@ -10219,6 +10391,7 @@
             // キーボード操作（Escapeで最前面モーダルを閉じる＋Tabフォーカストラップ）
             document.addEventListener('keydown', function (e) {
                 if (e.key === 'Escape') {
+                    closePartyModeMenu();
                     const topId = getTopOpenModalId();
                     if (topId) closeModal(topId);
                 } else if (e.key === 'Tab') {
@@ -10308,8 +10481,24 @@
             if (valEl) valEl.textContent = String(bal);
         }
 
+        function setPointsHowToOpen(isOpen) {
+            const wrap = document.getElementById('pointsHowToTableWrap');
+            const btn = document.getElementById('pointsHowToToggleBtn');
+            const chev = document.getElementById('pointsHowToChevron');
+            if (wrap) wrap.classList.toggle('hidden', !isOpen);
+            if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            if (chev) chev.classList.toggle('rotate-180', !!isOpen);
+        }
+
+        function togglePointsHowTo() {
+            const wrap = document.getElementById('pointsHowToTableWrap');
+            if (!wrap) return;
+            setPointsHowToOpen(wrap.classList.contains('hidden'));
+        }
+
         function openPointsModal() {
             AppState.rewards = RewardsService.getState();
+            setPointsHowToOpen(false);
             renderPointsModal();
             openModal('pointsModal');
         }
@@ -10332,24 +10521,18 @@
 
                     let actionBtnHtml = '';
                     if (isActive) {
-                        actionBtnHtml = '<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-600 text-white">適用中</span>';
+                        actionBtnHtml = '<span class="w-full py-1.5 rounded-lg text-[11px] font-bold bg-teal-600 text-white text-center block">適用中</span>';
                     } else if (isUnlocked) {
-                        actionBtnHtml = '<button type="button" data-action="select-theme" data-theme-id="' + escapeHtml(t.id) + '" class="px-2.5 py-1 min-h-[30px] rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-white transition">変更する</button>';
+                        actionBtnHtml = '<button type="button" data-action="select-theme" data-theme-id="' + escapeHtml(t.id) + '" aria-label="この背景カラーに変更" class="w-full py-1.5 min-h-[30px] rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-white transition">変更する</button>';
                     } else if (canAfford) {
-                        actionBtnHtml = '<button type="button" data-action="unlock-theme" data-theme-id="' + escapeHtml(t.id) + '" class="px-2.5 py-1 min-h-[30px] rounded-lg text-[11px] font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition">' + t.cost + 'ptで解放</button>';
+                        actionBtnHtml = '<button type="button" data-action="unlock-theme" data-theme-id="' + escapeHtml(t.id) + '" aria-label="' + t.cost + 'ptでこの背景カラーを解放" class="w-full py-1.5 min-h-[30px] rounded-lg text-[11px] font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition">' + t.cost + 'ptで解放</button>';
                     } else {
-                        actionBtnHtml = '<button type="button" disabled class="px-2.5 py-1 min-h-[30px] rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-500 border border-slate-200 cursor-not-allowed">あと' + (t.cost - st.balance) + 'pt</button>';
+                        actionBtnHtml = '<button type="button" disabled class="w-full py-1.5 min-h-[30px] rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-500 border border-slate-200 cursor-not-allowed">' + t.cost + 'pt</button>';
                     }
 
-                    return '<div class="bg-white/95 rounded-2xl border ' + (isActive ? 'border-teal-500 ring-2 ring-teal-200' : 'border-indigo-100') + ' p-3 shadow-sm flex flex-col gap-2">' +
-                        '<div class="h-10 rounded-xl border border-black/5 shadow-inner" style="background:' + t.preview + ';"></div>' +
-                        '<div class="flex items-center justify-between gap-2">' +
-                            '<div class="min-w-0">' +
-                                '<div class="text-xs font-bold text-slate-900 truncate">' + escapeHtml(t.name) + '</div>' +
-                                '<div class="text-[10px] text-slate-500 truncate">' + escapeHtml(t.desc) + '</div>' +
-                            '</div>' +
-                            '<div class="shrink-0">' + actionBtnHtml + '</div>' +
-                        '</div>' +
+                    return '<div class="bg-white/95 rounded-2xl border ' + (isActive ? 'border-teal-500 ring-2 ring-teal-200' : 'border-indigo-100') + ' p-2.5 shadow-sm flex flex-col gap-2">' +
+                        '<div class="h-14 rounded-xl border border-black/5 shadow-inner" style="background:' + t.preview + ';"></div>' +
+                        actionBtnHtml +
                     '</div>';
                 }).join('');
             }
@@ -10380,7 +10563,7 @@
                 AppState.rewards = res.state;
                 applyBackgroundTheme(res.state.activeTheme);
                 renderPointsModal();
-                showToast('背景を「' + res.theme.name + '」に変更しました', 'success');
+                showToast('背景カラーを変更しました', 'success');
             } catch (err) {
                 showToast((err && err.message) || 'テーマの変更に失敗しました', 'error');
             }
@@ -10393,7 +10576,7 @@
                 applyBackgroundTheme(res.state.activeTheme);
                 updatePointsHeaderUI();
                 renderPointsModal();
-                showToast('背景テーマ「' + res.theme.name + '」を解放して適用しました！', 'success');
+                showToast('背景カラーを解放して適用しました！', 'success');
             } catch (err) {
                 showToast((err && err.message) || 'テーマの解放に失敗しました', 'error');
             }
