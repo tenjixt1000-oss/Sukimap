@@ -1127,29 +1127,12 @@
                     <!-- 食材ステータス追加（定番チップ1タップ連打＋全88食材プルダウン） -->
                     <div class="bg-white/90 border border-indigo-100 rounded-xl p-3 space-y-2.5">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
-                            <label for="postIngSelect" class="block text-xs font-semibold text-slate-800">確認できた食材の回避ステータスを追加</label>
-                            <span class="text-[10px] text-slate-500">下の状態を選んで定番食材を1タップ連打できます</span>
+                            <span class="block text-xs font-semibold text-slate-800">入っている食材を追加</span>
+                            <span class="text-[10px] text-slate-500">抜けるかどうかを選び、入っている食材だけ押してください。押さない食材は「なし」になります</span>
                         </div>
-                        <button type="button" id="postNoApplicableIngBtn" data-action="toggle-post-no-applicable" aria-pressed="false"
-                            class="w-full py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-emerald-50 hover:border-emerald-300">
-                            <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
-                            <span>該当する苦手食材は一切なし（88食材すべて不使用）</span>
-                        </button>
                         <div id="postQuickStatusBar" class="flex flex-wrap gap-1" role="group" aria-label="クイック入力ステータス切替"></div>
+                        <div id="postCategoryTabs" class="flex gap-1 overflow-x-auto thin-scroll pb-0.5" role="tablist" aria-label="食材ジャンル切替"></div>
                         <div id="postQuickIngGrid" class="flex flex-wrap gap-1.5"></div>
-                        <div class="pt-1 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
-                            <select id="postIngSelect" aria-label="その他の食材を選択" class="flex-1 px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-xl outline-none"></select>
-                            <select id="postIngStatus" aria-label="回避ステータスを選択" class="flex-1 px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-xl outline-none">
-                                <option value="none">なし（元々不使用）</option>
-                                <option value="removable_100">抜き指定可（用紙・パネル等で選択可）</option>
-                                <option value="separate">別付け・セルフ</option>
-                                <option value="removable">口頭で抜き相談可</option>
-                                <option value="trace_risk">抜き可（混入注意）</option>
-                                <option value="impossible">抜くのが無理</option>
-                            </select>
-                            <button type="button" data-action="add-post-ingredient"
-                                class="px-3.5 py-2 min-h-[36px] bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl shrink-0">追加</button>
-                        </div>
                         <div id="postIngredientRulesList" class="flex flex-wrap gap-1.5 min-h-[24px]">
                             <span class="text-[11px] text-slate-400">未追加</span>
                         </div>
@@ -1187,7 +1170,11 @@
                         </div>
                     </div>
 
-                    <label class="flex items-start gap-2 p-2.5 bg-amber-50 border border-amber-200 rounded-xl cursor-pointer">
+                    <label class="flex items-start gap-2 text-xs text-slate-800 font-semibold cursor-pointer">
+                            <input id="postConfirmIngredients" type="checkbox" required class="mt-0.5 rounded text-teal-600 focus:ring-teal-500">
+                            <span>入っている食材はすべて選びました（選んでいない食材は「なし」と表示されます）</span>
+                        </label>
+                        <label class="flex items-start gap-2 p-2.5 bg-amber-50 border border-amber-200 rounded-xl cursor-pointer">
                         <input id="postAgreeGuidelines" type="checkbox" required class="mt-0.5 rounded text-teal-600 focus:ring-teal-500">
                         <span class="text-[11px] text-amber-950 leading-relaxed">
                             <button type="button" data-action="open-legal" data-tab="guidelines" class="underline font-bold">投稿ガイドライン</button>に同意し、誹謗中傷・虚偽情報を含まない客観的な食材・カスタム体験のみを投稿します。
@@ -1781,7 +1768,10 @@
                     { id: 'celery', name: 'セロリ', en: 'celery serori' },
                     { id: 'sansho', name: '山椒', en: 'sansho japanese pepper' },
                     { id: 'sesame', name: 'ゴマ', en: 'sesame goma' },
-                    { id: 'nori', name: '海苔・青のり', en: 'nori seaweed aonori' }
+                    { id: 'nori', name: '海苔・青のり', en: 'nori seaweed aonori' },
+                    { id: 'leek', name: '長ねぎ・白髪ねぎ', en: 'leek shiraganegi' },
+                    { id: 'basil', name: 'バジル', en: 'basil' },
+                    { id: 'herbs', name: 'ハーブ類', en: 'herbs mint' }
                 ]
             },
             {
@@ -1799,7 +1789,15 @@
                     { id: 'bean_sprouts', name: 'もやし', en: 'bean sprouts moyashi' },
                     { id: 'okra', name: 'オクラ', en: 'okra okura' },
                     { id: 'avocado', name: 'アボカド', en: 'avocado abokado' },
-                    { id: 'wakame', name: 'わかめ・海藻', en: 'wakame seaweed kaisou' }
+                    { id: 'wakame', name: 'わかめ・海藻', en: 'wakame seaweed kaisou' },
+                    { id: 'komatsuna', name: '小松菜', en: 'komatsuna' },
+                    { id: 'mizuna', name: '水菜', en: 'mizuna' },
+                    { id: 'shungiku', name: '春菊', en: 'shungiku' },
+                    { id: 'asparagus', name: 'アスパラガス', en: 'asparagus' },
+                    { id: 'bitter_melon', name: 'ゴーヤ', en: 'bitter melon goya' },
+                    { id: 'zucchini', name: 'ズッキーニ', en: 'zucchini' },
+                    { id: 'cauliflower', name: 'カリフラワー', en: 'cauliflower' },
+                    { id: 'snap_peas', name: 'いんげん・さやえんどう', en: 'green beans snap peas' }
                 ]
             },
             {
@@ -1823,7 +1821,14 @@
                     { id: 'fukujinzuke', name: '福神漬け', en: 'fukujinzuke' },
                     { id: 'tsukemono', name: '漬け物・たくあん', en: 'tsukemono takuan' },
                     { id: 'rakkyo', name: 'らっきょう', en: 'rakkyo' },
-                    { id: 'ume', name: '梅・梅肉', en: 'ume umeboshi plum' }
+                    { id: 'ume', name: '梅・梅肉', en: 'ume umeboshi plum' },
+                    { id: 'turnip', name: 'かぶ', en: 'turnip kabu' },
+                    { id: 'taro', name: '里芋', en: 'taro satoimo' },
+                    { id: 'yam', name: '長芋・とろろ', en: 'yam nagaimo tororo' },
+                    { id: 'chestnut', name: '栗', en: 'chestnut kuri' },
+                    { id: 'olive', name: 'オリーブ', en: 'olive' },
+                    { id: 'konnyaku', name: 'こんにゃく', en: 'konjac konnyaku' },
+                    { id: 'kimchi', name: 'キムチ', en: 'kimchi' }
                 ]
             },
             {
@@ -1858,22 +1863,60 @@
                     { id: 'fish_sauce', name: 'ナンプラー・魚醤', en: 'fish sauce nampla' },
                     { id: 'pepper', name: '胡椒・スパイス', en: 'black pepper kosho' },
                     { id: 'chili', name: '唐辛子・七味', en: 'chili shichimi togarashi' },
-                    { id: 'veg_sauce', name: '野菜風味のソース・ペースト・味付け', en: 'vegetable sauce paste yasai' }
+                    { id: 'veg_sauce', name: '野菜風味のソース・ペースト・味付け', en: 'vegetable sauce paste yasai' },
+                    { id: 'sesame_oil', name: 'ごま油', en: 'sesame oil' },
+                    { id: 'olive_oil', name: 'オリーブオイル', en: 'olive oil' },
+                    { id: 'honey', name: 'はちみつ', en: 'honey' },
+                    { id: 'oyster_sauce', name: 'オイスターソース', en: 'oyster sauce' },
+                    { id: 'soy_sauce', name: 'しょうゆ', en: 'soy sauce shoyu' }
                 ]
             },
             {
                 id: 'dairy_fruit',
-                name: '乳・卵・果物・甘味',
+                name: '乳・卵・甘味',
                 items: [
                     { id: 'cheese', name: 'チーズ', en: 'cheese chiizu' },
                     { id: 'egg', name: 'たまご', en: 'egg tamago' },
-                    { id: 'lemon', name: 'レモン', en: 'lemon remon' },
-                    { id: 'banana', name: 'バナナ', en: 'banana' },
                     { id: 'chocolate', name: 'チョコレート', en: 'chocolate choko' },
-                    { id: 'strawberry', name: 'イチゴ', en: 'strawberry ichigo' },
-                    { id: 'raisin', name: 'レーズン', en: 'raisin reizun' },
+                    { id: 'nuts', name: 'ナッツ類', en: 'nuts peanuts' },
+                    { id: 'milk', name: '牛乳', en: 'milk gyunyu' },
+                    { id: 'fresh_cream', name: '生クリーム', en: 'fresh cream whip' },
+                    { id: 'yogurt', name: 'ヨーグルト', en: 'yogurt' },
+                    { id: 'custard', name: 'カスタード', en: 'custard' },
+                    { id: 'matcha', name: '抹茶', en: 'matcha' }
+                ]
+            },
+            {
+                id: 'fruit',
+                name: '果物',
+                items: [
                     { id: 'pineapple', name: 'パイナップル', en: 'pineapple pain' },
-                    { id: 'nuts', name: 'ナッツ類', en: 'nuts peanuts' }
+                    { id: 'raisin', name: 'レーズン', en: 'raisin reizun' },
+                    { id: 'strawberry', name: 'イチゴ', en: 'strawberry ichigo' },
+                    { id: 'banana', name: 'バナナ', en: 'banana' },
+                    { id: 'lemon', name: 'レモン', en: 'lemon remon' },
+                    { id: 'apple', name: 'りんご', en: 'apple ringo' },
+                    { id: 'mandarin', name: 'みかん', en: 'mandarin mikan' },
+                    { id: 'orange', name: 'オレンジ', en: 'orange' },
+                    { id: 'grapefruit', name: 'グレープフルーツ', en: 'grapefruit' },
+                    { id: 'yuzu', name: 'ゆず・すだち', en: 'yuzu sudachi' },
+                    { id: 'lime', name: 'ライム', en: 'lime' },
+                    { id: 'grape', name: 'ぶどう', en: 'grape budou' },
+                    { id: 'peach', name: 'もも', en: 'peach momo' },
+                    { id: 'pear', name: 'なし（梨）', en: 'pear nashi' },
+                    { id: 'persimmon', name: '柿', en: 'persimmon kaki' },
+                    { id: 'kiwi', name: 'キウイ', en: 'kiwi' },
+                    { id: 'mango', name: 'マンゴー', en: 'mango' },
+                    { id: 'melon', name: 'メロン', en: 'melon' },
+                    { id: 'watermelon', name: 'スイカ', en: 'watermelon suika' },
+                    { id: 'cherry', name: 'さくらんぼ', en: 'cherry' },
+                    { id: 'blueberry', name: 'ブルーベリー', en: 'blueberry' },
+                    { id: 'raspberry', name: 'ラズベリー', en: 'raspberry' },
+                    { id: 'fig', name: 'いちじく', en: 'fig ichijiku' },
+                    { id: 'plum', name: 'すもも・プルーン', en: 'plum prune sumomo' },
+                    { id: 'apricot', name: 'あんず', en: 'apricot anzu' },
+                    { id: 'lychee', name: 'ライチ', en: 'lychee' },
+                    { id: 'dried_fruit', name: 'ドライフルーツ', en: 'dried fruit' }
                 ]
             },
             {
@@ -1890,10 +1933,25 @@
                     { id: 'menma', name: 'メンマ', en: 'menma bamboo' },
                     { id: 'bonito', name: 'かつお節', en: 'bonito flakes katsuobushi' },
                     { id: 'tea', name: 'お茶', en: 'tea ocha' },
-                    { id: 'coffee', name: 'コーヒー', en: 'coffee kohi' }
+                    { id: 'coffee', name: 'コーヒー', en: 'coffee kohi' },
+                    { id: 'beef', name: '牛肉', en: 'beef gyuniku' },
+                    { id: 'pork', name: '豚肉', en: 'pork butaniku' },
+                    { id: 'chicken', name: '鶏肉', en: 'chicken toriniku' },
+                    { id: 'lamb', name: 'ラム肉', en: 'lamb mutton' },
+                    { id: 'fat', name: '脂身', en: 'fat aburami' },
+                    { id: 'skin', name: '鶏皮・皮', en: 'skin kawa' },
+                    { id: 'cartilage', name: '軟骨', en: 'cartilage nankotsu' },
+                    { id: 'processed_meat', name: 'ハム・ソーセージ・ベーコン', en: 'ham sausage bacon' },
+                    { id: 'blue_fish', name: '青魚', en: 'mackerel aozakana' },
+                    { id: 'octopus', name: 'タコ', en: 'octopus tako' },
+                    { id: 'oyster', name: '牡蠣', en: 'oyster kaki' }
                 ]
             }
         ];
+
+        // 後から追加した食材。追加前の投稿者は選べなかったので「なし」扱いにしない
+        const INGREDIENT_LIST_VERSION = 2;
+        const ADDED_INGREDIENT_IDS = new Set(['apple', 'apricot', 'asparagus', 'basil', 'beef', 'bitter_melon', 'blue_fish', 'blueberry', 'cartilage', 'cauliflower', 'cherry', 'chestnut', 'chicken', 'custard', 'dried_fruit', 'fat', 'fig', 'fresh_cream', 'grape', 'grapefruit', 'herbs', 'honey', 'kimchi', 'kiwi', 'komatsuna', 'konnyaku', 'lamb', 'leek', 'lime', 'lychee', 'mandarin', 'mango', 'matcha', 'melon', 'milk', 'mizuna', 'octopus', 'olive', 'olive_oil', 'orange', 'oyster', 'oyster_sauce', 'peach', 'pear', 'persimmon', 'plum', 'pork', 'processed_meat', 'raspberry', 'sesame_oil', 'shungiku', 'skin', 'snap_peas', 'soy_sauce', 'taro', 'turnip', 'watermelon', 'yam', 'yogurt', 'yuzu', 'zucchini']);
 
         const INGREDIENT_MAP = {};
         INGREDIENT_CATEGORIES.forEach(function (cat) {
@@ -4303,6 +4361,7 @@
                         spiceLevel: Util.normalizeSpiceLevel(reportInput.spiceLevel),
                         ingredients: Object.assign({}, reportInput.ingredients || {}),
                         noApplicableIngredients: !!reportInput.noApplicableIngredients,
+                        ingredientListVersion: reportInput.ingredientListVersion || 1,
                         memo: reportInput.memo,
                         photos: Array.isArray(reportInput.photos) ? reportInput.photos.slice() : [],
                         author: reportInput.author || '匿名ユーザー',
@@ -4361,6 +4420,7 @@
                         spiceLevel: Util.normalizeSpiceLevel(reportInput.spiceLevel),
                         ingredients: Object.assign({}, reportInput.ingredients || {}),
                         noApplicableIngredients: !!reportInput.noApplicableIngredients,
+                        ingredientListVersion: reportInput.ingredientListVersion || 1,
                         memo: reportInput.memo,
                         photos: Array.isArray(reportInput.photos) ? reportInput.photos.slice() : [],
                         author: reportInput.author || '匿名ユーザー',
@@ -4406,6 +4466,7 @@
                         spiceLevel: Util.normalizeSpiceLevel(reportInput.spiceLevel),
                         ingredients: Object.assign({}, reportInput.ingredients || {}),
                         noApplicableIngredients: !!reportInput.noApplicableIngredients,
+                        ingredientListVersion: reportInput.ingredientListVersion || 1,
                         memo: reportInput.memo,
                         photos: Array.isArray(reportInput.photos) ? reportInput.photos.slice() : [],
                         author: reportInput.author || '匿名ユーザー',
@@ -4831,7 +4892,7 @@
                 const parts = [baseName + '+' + base];
                 let bonus = 0;
                 const rep = reportInput || {};
-                if (rep.noApplicableIngredients || (rep.ingredients && Object.keys(rep.ingredients).length > 0)) {
+                if (rep.ingredients && Object.keys(rep.ingredients).length > 0) {
                     bonus += 5;
                     parts.push('食材+5');
                 }
@@ -4926,8 +4987,8 @@
             tempFilterMaxSpice: 4,
             tempProfileDislikes: {},
             postIngredientRules: {},
-            postNoApplicableIngredients: false,
-            postQuickStatus: 'none',
+            postQuickStatus: 'impossible',
+            postCategoryId: 'popular',
             postDraftPhotos: [],
             currentPostMode: 'new_shop',
             postPickedCoords: null,
@@ -5643,9 +5704,12 @@
 
             Object.keys(ingBuckets).forEach(function (ingId) {
                 const counts = ingBuckets[ingId];
-                if (noApplicableReportCount > 0 && ingId !== 'tea') {
-                    counts.none = (counts.none || 0) + noApplicableReportCount;
-                }
+                // この食材を選ばなかった報告は「なし」として数える（お茶は除く）
+                const unlisted = ingId === 'tea' ? 0 : reports.filter(function (r) {
+                    return r.noApplicableIngredients && !(r.ingredients && r.ingredients[ingId]) &&
+                        (!ADDED_INGREDIENT_IDS.has(ingId) || r.ingredientListVersion >= 2);
+                }).length;
+                if (unlisted > 0) counts.none = (counts.none || 0) + unlisted;
                 const statuses = Object.keys(counts);
                 let worstStatus = statuses[0];
                 statuses.forEach(function (st) {
@@ -5672,6 +5736,7 @@
                 reports: reports,
                 mergedIngredients: mergedIngredients,
                 hasNoApplicableIngredients: noApplicableReportCount > 0,
+                hasExpandedListReport: reports.some(function (r) { return r.noApplicableIngredients && r.ingredientListVersion >= 2; }),
                 hasSpiceData: hasSpiceData,
                 minSpice: minSpice,
                 maxSpice: maxSpice,
@@ -5749,6 +5814,9 @@
                 }
             }
 
+            const unconfirmedNames = [];
+            let hasUnconfirmedTea = false;
+
             dislikeIds.forEach(function (ingId) {
                 const rule = targetDislikes[ingId];
                 const ingName = INGREDIENT_MAP[ingId] ? INGREDIENT_MAP[ingId].name : ingId;
@@ -5775,7 +5843,8 @@
                         } else if (drinkType === 'tea_only') {
                             cautionReasons.push('お茶：無料ドリンクがお茶のみ（水は店舗確認）');
                         } else {
-                            unknownReasons.push('お茶：無料ドリンク未確認');
+                            hasUnconfirmedTea = true;
+                            unconfirmedNames.push('お茶');
                         }
                     }
                     return;
@@ -5785,10 +5854,10 @@
                 const fromShopFallback = !mergedInfo && !hasNoApplicableIngredients && !!(fallbackIngredients[ingId] && AVOID_STATUS[fallbackIngredients[ingId]]);
                 const stKey = mergedInfo
                     ? mergedInfo.worstStatus
-                    : (hasNoApplicableIngredients ? 'none' : (fromShopFallback ? fallbackIngredients[ingId] : null));
+                    : (hasNoApplicableIngredients && (!ADDED_INGREDIENT_IDS.has(ingId) || params.hasExpandedListReport) ? 'none' : (fromShopFallback ? fallbackIngredients[ingId] : null));
 
                 if (!stKey || !AVOID_STATUS[stKey]) {
-                    unknownReasons.push(ingName + '：未確認');
+                    unconfirmedNames.push(ingName);
                     return;
                 }
 
@@ -5807,6 +5876,16 @@
                     safeReasons.push(ingName + '：' + AVOID_STATUS[stKey].short + sourceNote);
                 }
             });
+
+            if (unconfirmedNames.length > 0) {
+                if (unconfirmedNames.length <= 3) {
+                    unconfirmedNames.forEach(function (nm) {
+                        unknownReasons.push(nm === 'お茶' && hasUnconfirmedTea ? 'お茶：無料ドリンク未確認' : (nm + '：未確認'));
+                    });
+                } else {
+                    unknownReasons.push('食材情報未登録（' + unconfirmedNames.length + '件が未確認）');
+                }
+            }
 
             let status = 'safe';
             if (dangerReasons.length > 0) status = 'danger';
@@ -5893,6 +5972,7 @@
                     spiceConflict: agg.spiceConflict,
                     mergedIngredients: agg.mergedIngredients,
                     hasNoApplicableIngredients: agg.hasNoApplicableIngredients,
+                    hasExpandedListReport: agg.hasExpandedListReport,
                     fallbackIngredients: shop.shopIngredients || {},
                     drinkType: shop.drinkType
                 });
@@ -6089,6 +6169,7 @@
                     spiceConflict: agg.spiceConflict,
                     mergedIngredients: agg.mergedIngredients,
                     hasNoApplicableIngredients: agg.hasNoApplicableIngredients,
+                    hasExpandedListReport: agg.hasExpandedListReport,
                     fallbackIngredients: shop.shopIngredients || {},
                     drinkType: shop.drinkType
                 });
@@ -6210,6 +6291,7 @@
                             spiceConflict: agg.spiceConflict,
                             mergedIngredients: agg.mergedIngredients,
                             hasNoApplicableIngredients: agg.hasNoApplicableIngredients,
+                            hasExpandedListReport: agg.hasExpandedListReport,
                             fallbackIngredients: shop.shopIngredients || {},
                             drinkType: shop.drinkType
                         });
@@ -7623,8 +7705,8 @@
                         spiceBadgeHtml = '<span class="text-[10px] font-medium px-2 py-0.5 rounded-md ' + spiceObj.color + '">' + spiceLabel + '</span>';
                     }
 
-                    const noAppChip = agg.hasNoApplicableIngredients
-                        ? '<span class="text-[10px] px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200 font-bold">✓ 該当食材なし（登録食材不使用）</span>'
+                    const noAppChip = (agg.hasNoApplicableIngredients && Object.keys(agg.mergedIngredients).length === 0)
+                        ? '<span class="text-[10px] px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200 font-bold">✓ 入っている食材の登録なし</span>'
                         : '';
                     const ingChips = noAppChip + Object.keys(agg.mergedIngredients).map(function (ingId) {
                         const info = agg.mergedIngredients[ingId];
@@ -7683,7 +7765,7 @@
                         const repSpice = normalizeSpiceLevel(rep.spiceLevel);
                         const repSpiceText = repSpice === null ? '辛さ未確認' : ('辛さLv' + repSpice);
                         const pendingBadge = rep.status === 'pending' ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">承認待ち</span>' : '';
-                        const noAppRepBadge = rep.noApplicableIngredients ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold">該当食材なし</span>' : '';
+                        const noAppRepBadge = (rep.noApplicableIngredients && Object.keys(rep.ingredients || {}).length === 0) ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold">食材の登録なし</span>' : '';
                         return '<div class="bg-slate-50/95 border border-slate-200/80 rounded-xl p-2.5 space-y-1.5">' +
                             (rep.memo ? '<p class="text-xs text-slate-800 leading-relaxed">' + escapeHtml(rep.memo) + '</p>' : '') +
                             '<div class="flex items-center justify-between gap-2 text-[10px] text-slate-600 flex-wrap">' +
@@ -8709,17 +8791,6 @@
         }
 
         // --- 投稿モーダル（3モード・IndexedDB写真圧縮・不適切投稿/レート制限） ---
-        function populatePostIngredientSelect() {
-            const sel = document.getElementById('postIngSelect');
-            if (!sel) return;
-            sel.innerHTML = INGREDIENT_CATEGORIES.map(function (cat) {
-                const opts = cat.items.map(function (item) {
-                    return '<option value="' + escapeHtml(item.id) + '">' + escapeHtml(item.name) + '</option>';
-                }).join('');
-                return '<optgroup label="' + escapeHtml(cat.name) + '">' + opts + '</optgroup>';
-            }).join('');
-        }
-
         function populatePostTargetShops(selectedId, queryText) {
             const sel = document.getElementById('postTargetShopId');
             const hintEl = document.getElementById('postTargetShopCountHint');
@@ -8871,8 +8942,8 @@
 
             AppState.currentPostMode = (mode === 'add_menu' || mode === 'add_report') ? 'add_menu' : 'new_shop';
             AppState.postIngredientRules = {};
-            AppState.postNoApplicableIngredients = false;
-            AppState.postQuickStatus = 'none';
+            AppState.postQuickStatus = 'impossible';
+            AppState.postCategoryId = 'popular';
             AppState.postDraftPhotos = [];
             renderPostIngredientRules();
             renderPostPhotoPreviews();
@@ -8893,6 +8964,7 @@
             document.getElementById('postMenuSpice').value = '';
             document.getElementById('postMemo').value = '';
             document.getElementById('postAgreeGuidelines').checked = false;
+            document.getElementById('postConfirmIngredients').checked = false;
             document.getElementById('postAgreePhotoRule').checked = false;
             document.getElementById('postPhotoInput').value = '';
             updatePostMemoCount();
@@ -9052,28 +9124,22 @@
             'mayo', 'ketchup', 'cheese', 'egg', 'raw_fish', 'veg_sauce'
         ];
 
-        const POST_QUICK_STATUS_KEYS = ['none', 'removable_100', 'separate', 'removable', 'trace_risk', 'impossible'];
+        const POST_QUICK_STATUS_KEYS = ['removable_100', 'separate', 'removable', 'trace_risk', 'impossible'];
 
         function setPostQuickStatus(stKey) {
             if (!AVOID_STATUS[stKey]) return;
             AppState.postQuickStatus = stKey;
-            const sel = document.getElementById('postIngStatus');
-            if (sel) sel.value = stKey;
             renderPostQuickPicker();
         }
 
-        function togglePostNoApplicableIngredients() {
-            AppState.postNoApplicableIngredients = !AppState.postNoApplicableIngredients;
-            if (AppState.postNoApplicableIngredients) {
-                AppState.postIngredientRules = {};
-            }
-            renderPostIngredientRules();
+        function setPostCategory(catId) {
+            AppState.postCategoryId = catId || 'popular';
+            renderPostQuickPicker();
         }
 
         function togglePostQuickIngredient(ingId) {
             if (!INGREDIENT_MAP[ingId]) return;
-            AppState.postNoApplicableIngredients = false;
-            const stKey = AppState.postQuickStatus || 'none';
+            const stKey = AppState.postQuickStatus || 'impossible';
             if (AppState.postIngredientRules[ingId] === stKey) {
                 delete AppState.postIngredientRules[ingId];
             } else {
@@ -9084,8 +9150,11 @@
 
         function renderPostQuickPicker() {
             const bar = document.getElementById('postQuickStatusBar');
+            const tabsEl = document.getElementById('postCategoryTabs');
             const grid = document.getElementById('postQuickIngGrid');
-            const cur = AppState.postQuickStatus || 'none';
+            const cur = AppState.postQuickStatus || 'impossible';
+            const activeCat = AppState.postCategoryId || 'popular';
+
             if (bar) {
                 bar.innerHTML = POST_QUICK_STATUS_KEYS.map(function (k) {
                     const st = AVOID_STATUS[k];
@@ -9095,10 +9164,31 @@
                         escapeHtml(st.short) + '</button>';
                 }).join('');
             }
+
+            const tabDefs = [{ id: 'popular', name: '定番' }].concat(
+                INGREDIENT_CATEGORIES.map(function (c) { return { id: c.id, name: c.name }; })
+            );
+
+            if (tabsEl) {
+                tabsEl.innerHTML = tabDefs.map(function (t) {
+                    const isSel = t.id === activeCat;
+                    return '<button type="button" role="tab" aria-selected="' + (isSel ? 'true' : 'false') + '" data-action="set-post-category" data-category-id="' + escapeHtml(t.id) + '" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ' +
+                        (isSel ? 'bg-teal-600 text-white border-teal-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-teal-50') + '">' +
+                        escapeHtml(t.name) + '</button>';
+                }).join('');
+            }
+
             if (grid) {
-                grid.innerHTML = POST_QUICK_ING_IDS.map(function (ingId) {
-                    const item = INGREDIENT_MAP[ingId];
-                    if (!item) return '';
+                let items = [];
+                if (activeCat === 'popular') {
+                    items = POST_QUICK_ING_IDS.map(function (id) { return INGREDIENT_MAP[id]; }).filter(Boolean);
+                } else {
+                    const catObj = INGREDIENT_CATEGORIES.find(function (c) { return c.id === activeCat; });
+                    items = catObj ? catObj.items : [];
+                }
+
+                grid.innerHTML = items.map(function (item) {
+                    const ingId = item.id;
                     const setSt = AppState.postIngredientRules[ingId];
                     const stMeta = setSt ? AVOID_STATUS[setSt] : null;
                     const shortName = ingId === 'veg_sauce' ? '野菜ソース' : item.name;
@@ -9111,15 +9201,6 @@
             }
         }
 
-        function addPostIngredientRule() {
-            const ingId = document.getElementById('postIngSelect').value;
-            const status = document.getElementById('postIngStatus').value;
-            if (!ingId || !AVOID_STATUS[status]) return;
-            AppState.postNoApplicableIngredients = false;
-            AppState.postIngredientRules[ingId] = status;
-            renderPostIngredientRules();
-        }
-
         function removePostIngredientRule(ingId) {
             delete AppState.postIngredientRules[ingId];
             renderPostIngredientRules();
@@ -9127,23 +9208,10 @@
 
         function renderPostIngredientRules() {
             renderPostQuickPicker();
-            const noBtn = document.getElementById('postNoApplicableIngBtn');
-            if (noBtn) {
-                const active = !!AppState.postNoApplicableIngredients;
-                noBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
-                noBtn.className = active
-                    ? 'w-full py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                    : 'w-full py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-emerald-50 hover:border-emerald-300';
-            }
-
             const box = document.getElementById('postIngredientRulesList');
             const keys = Object.keys(AppState.postIngredientRules);
-            if (AppState.postNoApplicableIngredients) {
-                box.innerHTML = '<span class="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-300 font-bold">✓ 該当食材なし（88食材すべて不使用）<button type="button" data-action="toggle-post-no-applicable" class="ml-0.5 font-bold hover:text-rose-700" aria-label="該当食材なしを解除">×</button></span>';
-                return;
-            }
             if (keys.length === 0) {
-                box.innerHTML = '<span class="text-[11px] text-slate-400">未追加</span>';
+                box.innerHTML = '<span class="text-[11px] text-slate-400">すべて「なし」</span>';
                 return;
             }
             box.innerHTML = keys.map(function (ingId) {
@@ -9230,6 +9298,10 @@
                 showToast('メモは1〜' + CONFIG.LIMITS.maxMemoLength + '文字で入力してください', 'error');
                 return;
             }
+            if (!document.getElementById('postConfirmIngredients').checked) {
+                showToast('入っている食材の確認にチェックしてください', 'error');
+                return;
+            }
             if (!document.getElementById('postAgreeGuidelines').checked) {
                 showToast('投稿ガイドラインへの同意が必要です', 'error');
                 return;
@@ -9242,7 +9314,9 @@
             const reportInput = {
                 spiceLevel: spiceLevel,
                 ingredients: Object.assign({}, AppState.postIngredientRules),
-                noApplicableIngredients: !!AppState.postNoApplicableIngredients,
+                // 投稿で選ばなかった食材は「なし」として扱う
+                noApplicableIngredients: true,
+                ingredientListVersion: INGREDIENT_LIST_VERSION,
                 memo: memo,
                 photos: AppState.postDraftPhotos.slice(),
                 author: AppState.userProfile.nickname || '匿名ユーザー'
@@ -10253,10 +10327,9 @@
                     case 'set-post-mode': setPostMode(trigger.dataset.mode); break;
                     case 'pick-post-existing-menu': pickPostExistingMenu(trigger.dataset.menuName || ''); break;
                     case 'start-pick-location': startPickLocationMode(); break;
-                    case 'toggle-post-no-applicable': togglePostNoApplicableIngredients(); break;
                     case 'set-post-quick-status': setPostQuickStatus(trigger.dataset.status); break;
+                case 'set-post-category': setPostCategory(trigger.dataset.categoryId); break;
                     case 'toggle-post-quick-ing': togglePostQuickIngredient(trigger.dataset.ingId); break;
-                    case 'add-post-ingredient': addPostIngredientRule(); break;
                     case 'remove-post-ingredient': removePostIngredientRule(trigger.dataset.ingId); break;
                     case 'remove-post-photo': removePostPhoto(trigger.dataset.photoIndex); break;
                     case 'submit-report': submitReport(); break;
@@ -10616,7 +10689,6 @@
             updatePointsHeaderUI();
             updateMyPostsCountUI();
             renderGenreFilterBar();
-            populatePostIngredientSelect();
             MapController.init();
             updateSearchPartyModeUI();
             renderGroupSearchPanel();
