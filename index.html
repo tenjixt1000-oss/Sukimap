@@ -1688,8 +1688,9 @@
                 }
             },
             // 広告枠設定（一覧内ネイティブ枠のみ・ON/OFFを1か所で制御）
+            // 広告を再開するときは enabled を true に戻し、AD_SLOT_PLACEHOLDERS / AdsManager.createSlot に実広告を差し込む
             ADS: {
-                enabled: true,
+                enabled: false,
                 slots: {
                     listNativeTop: true,
                     listNativeBottom: true
@@ -10652,5 +10653,6 @@
         window.addEventListener('load', initApp);
     })();
     </script>
+    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9ee3d713f7dd413192a4763f44ed7be9"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
