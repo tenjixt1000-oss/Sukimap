@@ -722,6 +722,7 @@
                         マイ偏食読込
                     </button>
                 </div>
+                <div id="filterQuickPresets" class="flex items-center gap-1.5 overflow-x-auto thin-scroll pb-0.5"></div>
                 <div id="filterCategoryTabs" class="flex gap-1.5 overflow-x-auto thin-scroll pb-0.5"></div>
             </div>
 
@@ -835,11 +836,22 @@
                 <div class="space-y-3">
                     <div class="flex items-center justify-between flex-wrap gap-2">
                         <h3 class="text-sm font-bold text-slate-900">苦手食材リスト</h3>
-                        <div class="flex items-center gap-1.5 text-[11px]">
+                        <div class="flex items-center gap-1.5 text-[11px] flex-wrap">
                             <span class="px-2 py-0.5 rounded-full bg-rose-500 text-white font-semibold">☠︎ 絶対ムリ</span>
                             <span class="px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 font-semibold">× 避けたい</span>
                             <span class="px-2 py-0.5 rounded-full bg-sky-500 text-white font-semibold">△ 少しOK</span>
+                            <button type="button" data-action="clear-temp-profile" class="ml-1 text-[11px] font-semibold text-slate-500 hover:text-rose-700 underline">全クリア</button>
                         </div>
+                    </div>
+                    <div class="bg-teal-50/75 border border-teal-200/80 rounded-xl p-2.5 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <span class="text-[11px] font-bold text-teal-950 flex items-center gap-1">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-teal-600" aria-hidden="true"></i>
+                                <span>クイックプリセット（一括追加・再タップで解除）</span>
+                            </span>
+                            <span class="text-[10px] text-teal-800/80">あとから個別に微調整できます</span>
+                        </div>
+                        <div id="profileQuickPresets" class="flex flex-wrap gap-1.5"></div>
                     </div>
                     <input id="profileIngredientSearch" type="text" aria-label="食材・ソース名で絞り込み" placeholder="食材・ソース名で絞り込み..."
                         class="w-full px-3 py-1.5 text-sm bg-white border border-indigo-200 rounded-xl outline-none focus:ring-2 focus:ring-teal-500">
@@ -1092,10 +1104,10 @@
                     </div>
 
                     <div class="bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 text-xs text-sky-900 flex items-center justify-between gap-2 flex-wrap">
-                        <span>ピン位置: <code id="postCoordDisplay" class="font-mono text-[11px] bg-white px-1.5 py-0.5 rounded border border-sky-200">未指定（住所から自			動取得 / 空欄なら地図非表示）</code></span>
+                        <span>ピン位置: <code id="postCoordDisplay" class="font-mono text-[11px] bg-white px-1.5 py-0.5 rounded border border-sky-200">未指定（住所から自動取得 / 空欄なら地図非表示）</code></span>
                         <div class="flex items-center gap-2.5">
                             <button type="button" id="clearPostCoordBtn" class="font-semibold text-slate-600 underline hover:text-slate-900">指定を解除</button>
-                            <button type="button" data-action="start-pick-location" class="font-semibold text-indigo-700 underline hover:text-indigo-900">地図上で位置を選			    ぶ</button>
+                            <button type="button" data-action="start-pick-location" class="font-semibold text-indigo-700 underline hover:text-indigo-900">地図上で位置を選ぶ</button>
                         </div>
                     </div>
                 </div>
@@ -1131,6 +1143,11 @@
                             <span class="text-[10px] text-slate-500">抜けるかどうかを選び、入っている食材だけ押してください。押さない食材は「なし」になります</span>
                         </div>
                         <div id="postQuickStatusBar" class="flex flex-wrap gap-1" role="group" aria-label="クイック入力ステータス切替"></div>
+                        <div class="relative">
+                            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2 pointer-events-none" aria-hidden="true"></i>
+                            <input id="postIngredientSearch" type="text" aria-label="食材・ソース名で検索" placeholder="食材名で検索（例：玉ねぎ、マヨ、チーズ）"
+                                class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-indigo-200 rounded-xl outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
                         <div id="postCategoryTabs" class="flex gap-1 overflow-x-auto thin-scroll pb-0.5" role="tablist" aria-label="食材ジャンル切替"></div>
                         <div id="postQuickIngGrid" class="flex flex-wrap gap-1.5"></div>
                         <div id="postIngredientRulesList" class="flex flex-wrap gap-1.5 min-h-[24px]">
@@ -1149,6 +1166,7 @@
                         </div>
                         <input id="postPhotoInput" type="file" accept="image/*" multiple
                             class="block w-full text-xs text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-800 hover:file:bg-teal-100 cursor-pointer">
+                        <p class="text-[10px] text-slate-500">※添付写真は現在ご自身の端末内（IndexedDB）に保存・表示されます。</p>
                         <div id="postPhotoPreviewList" class="flex flex-wrap gap-2"></div>
                         <label id="postPhotoRuleBox" class="hidden flex items-start gap-2 p-2 bg-rose-50 border border-rose-200 rounded-lg cursor-pointer">
                             <input id="postAgreePhotoRule" type="checkbox" class="mt-0.5 rounded text-rose-600 focus:ring-rose-500">
@@ -1160,7 +1178,7 @@
 
                     <!-- 自由記述 -->
                     <div>
-                        <label for="postMemo" class="block text-xs font-semibold text-slate-700 mb-1">カスタム手順・食べた感想メモ <span class="text-slate-400">(任意)				</span></label>
+                        <label for="postMemo" class="block text-xs font-semibold text-slate-700 mb-1">カスタム手順・食べた感想メモ <span class="text-slate-400">(任意)</span></label>
                         <textarea id="postMemo" rows="3" maxlength="300"
                             placeholder="例：パネルで玉ねぎ抜きを指定。ほぼ抜けていたが細かいかけらが少し入っていた。"
                             class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl outline-none focus:border-teal-600"></textarea>
@@ -1258,7 +1276,7 @@
                         <h4 class="font-bold text-slate-900">第4条（サービスの変更・中断・免責）</h4>
                         <p>運営者は事前の通知なく本サービスの内容を変更・一時中断・終了できるものとします。本サービスの利用または利用不能により利用者に生じた損害について、運営者に故意または重過失がある場合を除き、一切の責任を負いません。</p>
                     </div>
-                    <p class="text-[11px] text-slate-500">最終更新日：【最終更新日】</p>
+                    <p class="text-[11px] text-slate-500">最終更新日：2026-12-30</p>
                 </section>
 
                 <!-- タブ2：プライバシーポリシー -->
@@ -1268,7 +1286,8 @@
                         <h4 class="font-bold text-slate-900">1. 取り扱う情報と保存先の実態</h4>
                         <p>本サービスでは、氏名・メールアドレス・電話番号等の登録を求めずに利用できます。一方、サービス提供のため以下の情報を取り扱います。</p>
                         <ul class="list-disc pl-5 space-y-1 mt-1">
-                            <li><strong>端末内保存データ：</strong>ブラウザの localStorage および IndexedDB に、ランダム発行された匿名ID、任意のニックネーム、苦手食材・辛さ設定、お気に入り、保存済み共有プロフィール、投稿データおよび添付画像を保存します（将来クラウドデータベース導入時は、保存先・利用目的を本ポリシーへ追記します）。</li>
+                            <li><strong>端末内保存データ（localStorage / IndexedDB）：</strong>ランダム発行された匿名ID、任意のニックネーム、苦手食材・辛さ設定、お気に入り、保存済み共有プロフィール、ポイント・背景テーマ設定、キャッシュデータおよび添付写真を保存します。</li>
+                            <li><strong>クラウドデータベース保存データ（Firebase Authentication / Cloud Firestore）：</strong>公開投稿された店舗情報・メニュー情報・実食レポ・修正依頼データおよび匿名認証IDを保存・同期します（添付写真は現時点では端末内のみ保存され、クラウドには送信されません）。</li>
                             <li><strong>位置情報：</strong>利用者が「現在地」ボタンを押した場合に限り、ブラウザの位置情報APIを通じて現在地を取得し、地図表示および距離計算に使用します。バックグラウンドでの常時追跡は行いません。</li>
                             <li><strong>共有リンクに含まれる情報：</strong>プロフィール共有機能で生成したURLハッシュには、利用者が指定した表示名・苦手食材・辛さ上限が含まれます。共有相手の選択は利用者の責任で行ってください。</li>
                         </ul>
@@ -1281,16 +1300,18 @@
                         <h4 class="font-bold text-slate-900">3. 外部送信に関する公表事項（電気通信事業法 外部送信規律 対応欄）</h4>
                         <p>本サービスの表示および地図描画・フォント読み込み・将来の広告配信等に伴い、利用者端末から以下の外部事業者へアクセス情報（IPアドレス、User-Agent、リファラ、Cookie等）が送信される場合があります。</p>
                         <div class="bg-white border border-slate-200 rounded-xl p-3 mt-1.5 space-y-1.5 text-[11px]">
+                            <div><strong>・データベース／匿名認証（Firebase / Cloud Firestore）：</strong>匿名認証および店舗・メニュー・実食レポ・修正依頼データの保存・同期のため（送信先：Google LLC）</div>
                             <div><strong>・地図タイル配信（OpenFreeMap / OpenStreetMap 等）：</strong>地図画像・ベクトルタイルの描画のため（送信先：各配信事業者）</div>
+                            <div><strong>・住所検索API（国土地理院 / Photon / Nominatim）：</strong>店舗登録時の住所から緯度・経度を取得するため（送信先：各提供元）</div>
                             <div><strong>・フォント・ライブラリ配信（Google Fonts / CDN）：</strong>画面デザインおよびアイコン表示のため</div>
-                            <div><strong>・広告配信／アクセス解析事業者（導入後に確定記載）：</strong>Cloudflare Web Analytics（ページ閲覧・端末/参照元集計・送信先：Cloudflare, Inc.）</div>
+                            <div><strong>・アクセス解析（Cloudflare Web Analytics）：</strong>ページ閲覧・端末/参照元集計のため（送信先：Cloudflare, Inc.）</div>
                         </div>
                     </div>
                     <div class="space-y-1">
                         <h4 class="font-bold text-slate-900">4. 改定</h4>
                         <p>広告導入やデータベース移行等に伴い、本ポリシーは随時更新します。重要な変更がある場合は本サービス上で周知します。</p>
                     </div>
-                    <p class="text-[11px] text-slate-500">最終更新日：2026-12-29</p>
+                    <p class="text-[11px] text-slate-500">最終更新日：2026-12-30</p>
                 </section>
 
                 <!-- タブ3：投稿ガイドライン -->
@@ -1317,7 +1338,7 @@
                             <li>店舗関係者様・権利者様であることが確認できるご連絡先</li>
                         </ul>
                         <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
-                            <span class="text-[11px] text-slate-600">メール窓口：<strong>【tenjixt1000@gmail.com】</strong></span>
+                            <span class="text-[11px] text-slate-600">メール窓口：<strong class="font-mono">tenjixt1000@gmail.com</strong></span>
                             <button type="button" data-action="open-takedown-report" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">アプリ内フォームから申告する</button>
                         </div>
                     </div>
@@ -1342,7 +1363,7 @@
                         </div>
                         <div class="px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center gap-1">
                             <span class="sm:w-36 font-bold text-slate-600">最終更新日</span>
-                            <span class="text-slate-900">2026-12-29</span>
+                            <span class="text-slate-900">2026-12-30</span>
                         </div>
                     </div>
                     <div class="text-[11px] text-slate-500">
@@ -1947,6 +1968,57 @@
                 INGREDIENT_MAP[item.id] = { id: item.id, name: item.name, en: item.en, category: cat.name };
             });
         });
+        // 偏食クイックプリセット（初回登録・絞り込みを素早く行える一括セット）
+        const QUICK_DISLIKE_PRESETS = [
+            {
+                id: 'veg_no_potato',
+                label: '野菜全般（イモ除く）',
+                items: [
+                    'onion', 'green_onion', 'shiso', 'myoga', 'cilantro', 'parsley', 'mitsuba', 'celery', 'basil', 'herbs',
+                    'lettuce', 'green_pepper', 'broccoli', 'spinach', 'chives', 'napa_cabbage', 'cucumber', 'cabbage',
+                    'bean_sprouts', 'avocado', 'komatsuna', 'mizuna', 'asparagus', 'bitter_melon', 'zucchini', 'cauliflower', 'snap_peas',
+                    'carrot', 'eggplant', 'tomato', 'mushroom', 'paprika', 'pumpkin', 'lotus_root', 'burdock', 'daikon',
+                    'bamboo_shoot', 'turnip', 'yam', 'olive'
+                ]
+            },
+            {
+                id: 'aromatics',
+                label: 'ネギ・薬味系',
+                items: [
+                    'onion', 'green_onion', 'garlic', 'ginger', 'pickled_ginger', 'wasabi',
+                    'shiso', 'myoga', 'cilantro', 'parsley', 'mitsuba', 'celery', 'sansho', 'basil', 'herbs'
+                ]
+            },
+            {
+                id: 'raw_seafood',
+                label: '生魚・貝・魚介系',
+                items: ['raw_fish', 'squid', 'shellfish', 'crustacean', 'roe', 'blue_fish', 'octopus', 'oyster']
+            },
+            {
+                id: 'sauces_mayo',
+                label: 'マヨ・ソース系',
+                items: ['ketchup', 'mayo', 'tartar', 'mustard', 'vinegar', 'dressing', 'ponzu', 'demiglace', 'white_sauce', 'veg_sauce']
+            },
+            {
+                id: 'mushrooms_beans',
+                label: 'きのこ・豆・納豆',
+                items: ['mushroom', 'beans', 'edamame', 'green_peas', 'natto']
+            },
+            {
+                id: 'fruit_all',
+                label: '果物全般',
+                items: [
+                    'pineapple', 'raisin', 'strawberry', 'banana', 'lemon', 'apple', 'mandarin', 'orange', 'yuzu',
+                    'grape', 'peach', 'persimmon', 'kiwi', 'mango', 'melon', 'watermelon', 'cherry', 'blueberry', 'lychee'
+                ]
+            },
+            {
+                id: 'offal_fat',
+                label: '内臓・脂身・皮',
+                items: ['liver', 'hormone', 'fat', 'skin', 'cartilage']
+            }
+        ];
+
 
         const AVOID_STATUS = {
             none:          { label: 'なし（不使用）', short: 'なし', rank: 0, badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
@@ -3659,6 +3731,7 @@
                     }
                     throw createServiceError('STORAGE_WRITE_FAILED', 'データの保存に失敗しました。');
                 }
+                syncLocalCache(db);
             }
 
             function getFirestoreDb() {
@@ -3674,18 +3747,38 @@
                 }
             }
 
-            async function readCloudDbOrFallback() {
+            let cloudDbCache = null;
+            let cloudDbFetchedAt = 0;
+            const CLOUD_CACHE_TTL_MS = 60 * 1000;
+
+            function syncLocalCache(db) {
+                cloudDbCache = db;
+                cloudDbFetchedAt = Date.now();
+            }
+
+            async function readCloudDbOrFallback(forceRefresh) {
                 const localDb = readDb();
                 const fs = getFirestoreDb();
                 if (!fs) return localDb;
 
+                if (!forceRefresh && cloudDbCache && (Date.now() - cloudDbFetchedAt) < CLOUD_CACHE_TTL_MS) {
+                    return cloudDbCache;
+                }
+
+                // ローカル端末の IndexedDB 写真（idb://）をレポートIDごとに退避し、Firestore同期後も保持する
+                const localIdbPhotosByReport = {};
+                (localDb.reports || []).forEach(function (lr) {
+                    if (!lr || !lr.id || !Array.isArray(lr.photos)) return;
+                    const idbs = lr.photos.filter(function (u) { return typeof u === 'string' && u.indexOf('idb://') === 0; });
+                    if (idbs.length > 0) localIdbPhotosByReport[lr.id] = idbs;
+                });
+
                 try {
                     await AuthService.getCurrentUser();
-                    const [shopsSnap, menusSnap, reportsSnap, flagsSnap] = await Promise.all([
+                    const [shopsSnap, menusSnap, reportsSnap] = await Promise.all([
                         fs.collection('shops').get(),
                         fs.collection('menus').get(),
-                        fs.collection('reports').get(),
-                        fs.collection('flags').get()
+                        fs.collection('reports').get()
                     ]);
 
                     const cloudDb = {
@@ -3694,14 +3787,17 @@
                         menus: menusSnap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }),
                         reports: reportsSnap.docs.map(function (d) {
                             const data = d.data() || {};
-                            const safePhotos = Array.isArray(data.photos)
+                            const remotePhotos = Array.isArray(data.photos)
                                 ? data.photos.filter(function (u) { return typeof u === 'string' && u.indexOf('idb://') !== 0; })
                                 : [];
-                            return Object.assign({ id: d.id }, data, { photos: safePhotos });
+                            const localPhotos = localIdbPhotosByReport[d.id] || [];
+                            const mergedPhotos = remotePhotos.concat(localPhotos);
+                            return Object.assign({ id: d.id }, data, { photos: mergedPhotos });
                         }),
-                        flags: flagsSnap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); })
+                        flags: Array.isArray(localDb.flags) ? localDb.flags : []
                     };
                     SafeStorage.setJson(CONFIG.STORAGE_KEYS.v4.db, cloudDb);
+                    syncLocalCache(cloudDb);
                     return cloudDb;
                 } catch (err) {
                     console.warn('Firestore read fallback to local:', err);
@@ -4279,7 +4375,7 @@
                         await ensureSeedJsonLoaded();
                     }
                     const user = await AuthService.getCurrentUser();
-                    const db = await readCloudDbOrFallback();
+                    const db = await readCloudDbOrFallback(!!opts.forceCloudRefresh);
                     return buildHydratedShops(db, user.uid);
                 },
                 getShopsInBounds: async function (bounds) {
@@ -4476,7 +4572,7 @@
                 },
                 updateShopLocation: async function (shopId, lat, lng, address) {
                     const user = await AuthService.getCurrentUser();
-                    const db = await readCloudDbOrFallback();
+                    const db = await readCloudDbOrFallback(true);
                     const targetShop = db.shops.find(function (s) { return s.id === shopId; });
                     if (!targetShop || targetShop.authorUid !== user.uid) {
                         throw createServiceError('FORBIDDEN', '自分が登録したお店の位置のみ修正できます。');
@@ -4502,7 +4598,7 @@
                 },
                 deleteShop: async function (shopId) {
                     const user = await AuthService.getCurrentUser();
-                    const db = await readCloudDbOrFallback();
+                    const db = await readCloudDbOrFallback(true);
                     const targetShop = db.shops.find(function (s) { return s.id === shopId; });
                     if (!targetShop || targetShop.authorUid !== user.uid) {
                         throw createServiceError('FORBIDDEN', '自分が登録したお店のみ削除できます。');
@@ -4551,7 +4647,7 @@
                 },
                 deleteMenu: async function (shopId, menuId) {
                     const user = await AuthService.getCurrentUser();
-                    const db = await readCloudDbOrFallback();
+                    const db = await readCloudDbOrFallback(true);
                     const targetMenu = db.menus.find(function (m) { return m.id === menuId; });
                     if (!targetMenu || targetMenu.authorUid !== user.uid) {
                         throw createServiceError('FORBIDDEN', '自分が追加したメニューのみ削除できます。');
@@ -4589,7 +4685,7 @@
                 },
                 deleteReport: async function (shopId, menuId, reportId) {
                     const user = await AuthService.getCurrentUser();
-                    const db = await readCloudDbOrFallback();
+                    const db = await readCloudDbOrFallback(true);
                     const targetReport = db.reports.find(function (r) { return r.id === reportId; });
                     if (!targetReport || targetReport.authorUid !== user.uid) {
                         throw createServiceError('FORBIDDEN', '自分が投稿した実食レポのみ削除できます。');
@@ -4624,7 +4720,32 @@
                     if (!res.ok && res.quotaExceeded) {
                         throw createServiceError('STORAGE_QUOTA_EXCEEDED', '端末の保存容量が上限に達しました。');
                     }
-                    return { liked: liked, likedReportIds: list };
+
+                    // ユーザー／クラウド投稿レポートの場合はローカルキャッシュ＆Firestoreへも件数を反映
+                    let syncedLikes = null;
+                    const db = readDb();
+                    const targetRep = (db.reports || []).find(function (r) { return r.id === reportId; });
+                    if (targetRep) {
+                        const prevLikes = Math.max(0, Number(targetRep.likes || 0));
+                        const delta = liked ? 1 : (prevLikes > 0 ? -1 : 0);
+                        targetRep.likes = Math.max(0, prevLikes + delta);
+                        syncedLikes = targetRep.likes;
+                        try { writeDb(db); } catch (e) {}
+
+                        const fs = getFirestoreDb();
+                        if (fs && delta !== 0 && window.firebase && window.firebase.firestore && window.firebase.firestore.FieldValue) {
+                            try {
+                                await AuthService.getCurrentUser();
+                                await fs.collection('reports').doc(reportId).update({
+                                    likes: window.firebase.firestore.FieldValue.increment(delta)
+                                });
+                            } catch (e) {
+                                console.warn('Firestore like sync skipped:', e);
+                            }
+                        }
+                    }
+
+                    return { liked: liked, likedReportIds: list, syncedLikes: syncedLikes };
                 },
                 submitFlag: async function (flagInput) {
                     const rl = await RateLimitService.checkAndRecord('submit_flag');
@@ -4820,10 +4941,18 @@
                 if (typeof data.uid === 'string' && data.uid.length > 3) {
                     await AuthService.setUidForImport(data.uid);
                 }
+                const cleanRestoredDislikes = {};
+                if (data.profile.dislikes && typeof data.profile.dislikes === 'object') {
+                    Object.keys(data.profile.dislikes).forEach(function (k) {
+                        if (INGREDIENT_MAP[k] && DISLIKE_LEVEL_META[data.profile.dislikes[k]]) {
+                            cleanRestoredDislikes[k] = data.profile.dislikes[k];
+                        }
+                    });
+                }
                 const restored = {
                     nickname: typeof data.profile.nickname === 'string' ? data.profile.nickname.slice(0, 20) : '',
                     spiceLimit: typeof data.profile.spiceLimit === 'number' ? data.profile.spiceLimit : 2,
-                    dislikes: (data.profile.dislikes && typeof data.profile.dislikes === 'object') ? data.profile.dislikes : {},
+                    dislikes: cleanRestoredDislikes,
                     favorites: Array.isArray(data.profile.favorites) ? data.profile.favorites : []
                 };
                 await this.saveProfile(restored);
@@ -6062,7 +6191,7 @@
                 }
             }
 
-            const distanceKm = (AppState.userCoords && typeof shop.lat === 'number' && typeof shop.lng === 'number') ? Util.calcDistanceKm(AppState.userCoords.lat, 		    AppState.userCoords.lng, shop.lat, shop.lng) : null;
+            const distanceKm = (AppState.userCoords && typeof shop.lat === 'number' && typeof shop.lng === 'number') ? Util.calcDistanceKm(AppState.userCoords.lat, AppState.userCoords.lng, shop.lat, shop.lng) : null;
             const totalReports = menuEvals.reduce(function (sum, me) { return sum + me.agg.reports.length; }, 0);
             const hasConflict = menuEvals.some(function (me) { return me.agg.hasAnyConflict; });
 
@@ -6331,7 +6460,7 @@
 
             const totalReports = menuGroupEvals.reduce(function (sum, me) { return sum + me.agg.reports.length; }, 0);
             const hasConflict = menuGroupEvals.some(function (me) { return me.agg.hasAnyConflict; });
-            const distanceKm = (AppState.userCoords && typeof shop.lat === 'number' && typeof shop.lng === 'number') ? Util.calcDistanceKm(AppState.userCoords.lat, 	  	    AppState.userCoords.lng, shop.lat, shop.lng) : null;
+            const distanceKm = (AppState.userCoords && typeof shop.lat === 'number' && typeof shop.lng === 'number') ? Util.calcDistanceKm(AppState.userCoords.lat, AppState.userCoords.lng, shop.lat, shop.lng) : null;
 
             if (cacheKey) {
                 const indexedAssigns = participantAssignments.map(function (pa) {
@@ -7762,7 +7891,10 @@
 
                     const reportsListHtml = agg.reports.map(function (rep) {
                         const isLiked = AppState.likedReportIds.indexOf(rep.id) !== -1;
-                        const likeCount = Number(rep.likes || 0) + (isLiked ? 1 : 0);
+                        const isSeedRep = (rep.authorUid === 'seed' || rep.ownerUid === 'seed');
+                        const likeCount = isSeedRep
+                            ? (Number(rep.likes || 0) + (isLiked ? 1 : 0))
+                            : Math.max(isLiked ? 1 : 0, Number(rep.likes || 0));
                         const isOwner = rep.authorUid === AppState.anonUid || rep.ownerUid === AppState.anonUid;
                         const repSpice = normalizeSpiceLevel(rep.spiceLevel);
                         const repSpiceText = repSpice === null ? '辛さ未確認' : ('辛さLv' + repSpice);
@@ -7938,7 +8070,16 @@
                 const res = await ShopRepository.toggleLike(reportId);
                 AppState.likedReportIds = res.likedReportIds;
                 const shop = AppState.shops.find(function (s) { return s.id === shopId; });
-                if (shop) renderShopDetailContent(shop);
+                if (shop) {
+                    if (typeof res.syncedLikes === 'number') {
+                        (shop.menus || []).forEach(function (m) {
+                            (m.reports || []).forEach(function (r) {
+                                if (r.id === reportId) r.likes = res.syncedLikes;
+                            });
+                        });
+                    }
+                    renderShopDetailContent(shop);
+                }
             } catch (err) {
                 showToast((err && err.message) || '操作に失敗しました', 'error');
             }
@@ -8267,8 +8408,60 @@
             openModal('filterModal');
         }
 
+        function isPresetFullyApplied(mapObj, preset) {
+            const validIds = (preset.items || []).filter(function (id) { return !!INGREDIENT_MAP[id]; });
+            if (validIds.length === 0) return false;
+            return validIds.every(function (id) { return !!mapObj[id]; });
+        }
+
+        function renderQuickPresetsBar(containerId, mapObj, targetScope) {
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            const isCompact = (targetScope === 'filter');
+            const prefixHtml = isCompact
+                ? '<span class="shrink-0 text-[10px] font-bold text-teal-800 mr-0.5">一括:</span>'
+                : '';
+            el.innerHTML = prefixHtml + QUICK_DISLIKE_PRESETS.map(function (p) {
+                const active = isPresetFullyApplied(mapObj, p);
+                return '<button type="button" data-action="apply-quick-preset" data-preset-id="' + escapeHtml(p.id) + '" data-target-scope="' + escapeHtml(targetScope) + '" aria-pressed="' + (active ? 'true' : 'false') + '" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ' +
+                    (active
+                        ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
+                        : 'bg-white text-teal-900 border-teal-200 hover:bg-teal-100/80') + '">' +
+                    (active ? '✓ ' : '＋ ') + escapeHtml(p.label) + '</button>';
+            }).join('');
+        }
+
+        function applyQuickPreset(presetId, targetScope) {
+            const preset = QUICK_DISLIKE_PRESETS.find(function (p) { return p.id === presetId; });
+            if (!preset) return;
+            const mapObj = targetScope === 'filter' ? AppState.tempFilterIngredients : AppState.tempProfileDislikes;
+            const validIds = (preset.items || []).filter(function (id) { return !!INGREDIENT_MAP[id]; });
+            if (validIds.length === 0) return;
+
+            if (isPresetFullyApplied(mapObj, preset)) {
+                validIds.forEach(function (id) { delete mapObj[id]; });
+                showToast('「' + preset.label + '」プリセットを解除しました', 'info');
+            } else {
+                let added = 0;
+                validIds.forEach(function (id) {
+                    if (!mapObj[id]) {
+                        mapObj[id] = 'avoid';
+                        added += 1;
+                    }
+                });
+                showToast('「' + preset.label + '」を適用しました（' + added + '件追加・タップで微調整可）', 'success');
+            }
+
+            if (targetScope === 'filter') {
+                renderFilterIngredients();
+            } else {
+                renderProfileIngredients();
+            }
+        }
+
         function renderFilterIngredients() {
             const q = document.getElementById('filterIngredientSearch').value;
+            renderQuickPresetsBar('filterQuickPresets', AppState.tempFilterIngredients, 'filter');
             document.getElementById('filterIngredientsContainer').innerHTML =
                 buildIngredientPickerHtml(AppState.tempFilterIngredients, q, 'fcat', 'toggle-filter-ingredient');
             document.getElementById('tempFilterCount').textContent = String(Object.keys(AppState.tempFilterIngredients).length);
@@ -8327,6 +8520,7 @@
 
         function renderProfileIngredients() {
             const q = document.getElementById('profileIngredientSearch').value;
+            renderQuickPresetsBar('profileQuickPresets', AppState.tempProfileDislikes, 'profile');
             document.getElementById('profileIngredientsContainer').innerHTML =
                 buildIngredientPickerHtml(AppState.tempProfileDislikes, q, 'pcat', 'toggle-profile-ingredient');
             document.getElementById('profileSummaryCount').textContent = String(Object.keys(AppState.tempProfileDislikes).length);
@@ -8985,6 +9179,8 @@
             document.getElementById('postIsChain').checked = false;
             document.getElementById('postMenuName').value = '';
             document.getElementById('postMenuSpice').value = '';
+            const postIngSearchEl = document.getElementById('postIngredientSearch');
+            if (postIngSearchEl) postIngSearchEl.value = '';
             document.getElementById('postMemo').value = '';
             document.getElementById('postAgreeGuidelines').checked = false;
             document.getElementById('postConfirmIngredients').checked = false;
@@ -9157,6 +9353,8 @@
 
         function setPostCategory(catId) {
             AppState.postCategoryId = catId || 'popular';
+            const searchEl = document.getElementById('postIngredientSearch');
+            if (searchEl && searchEl.value) searchEl.value = '';
             renderPostQuickPicker();
         }
 
@@ -9202,25 +9400,39 @@
             }
 
             if (grid) {
+                const searchEl = document.getElementById('postIngredientSearch');
+                const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
                 let items = [];
-                if (activeCat === 'popular') {
+                if (q) {
+                    INGREDIENT_CATEGORIES.forEach(function (c) {
+                        c.items.forEach(function (it) {
+                            if (it.name.toLowerCase().indexOf(q) !== -1 || (it.en || '').toLowerCase().indexOf(q) !== -1) {
+                                items.push(it);
+                            }
+                        });
+                    });
+                } else if (activeCat === 'popular') {
                     items = POST_QUICK_ING_IDS.map(function (id) { return INGREDIENT_MAP[id]; }).filter(Boolean);
                 } else {
                     const catObj = INGREDIENT_CATEGORIES.find(function (c) { return c.id === activeCat; });
                     items = catObj ? catObj.items : [];
                 }
 
-                grid.innerHTML = items.map(function (item) {
-                    const ingId = item.id;
-                    const setSt = AppState.postIngredientRules[ingId];
-                    const stMeta = setSt ? AVOID_STATUS[setSt] : null;
-                    const shortName = ingId === 'veg_sauce' ? '野菜ソース' : item.name;
-                    return '<button type="button" data-action="toggle-post-quick-ing" data-ing-id="' + escapeHtml(ingId) + '" class="px-2 py-1 rounded-lg text-[11px] font-medium border transition inline-flex items-center gap-1 ' +
-                        (stMeta ? (stMeta.badgeClass + ' font-bold ring-1 ring-inset ring-black/10') : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50') + '">' +
-                        '<span>' + escapeHtml(shortName) + '</span>' +
-                        (stMeta ? '<span class="text-[9px] opacity-85">' + escapeHtml(stMeta.short) + '</span>' : '') +
-                        '</button>';
-                }).join('');
+                if (items.length === 0) {
+                    grid.innerHTML = '<span class="text-[11px] text-slate-500 py-1">該当する食材がありません</span>';
+                } else {
+                    grid.innerHTML = items.map(function (item) {
+                        const ingId = item.id;
+                        const setSt = AppState.postIngredientRules[ingId];
+                        const stMeta = setSt ? AVOID_STATUS[setSt] : null;
+                        const shortName = ingId === 'veg_sauce' ? '野菜ソース' : item.name;
+                        return '<button type="button" data-action="toggle-post-quick-ing" data-ing-id="' + escapeHtml(ingId) + '" class="px-2 py-1 rounded-lg text-[11px] font-medium border transition inline-flex items-center gap-1 ' +
+                            (stMeta ? (stMeta.badgeClass + ' font-bold ring-1 ring-inset ring-black/10') : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50') + '">' +
+                            '<span>' + escapeHtml(shortName) + '</span>' +
+                            (stMeta ? '<span class="text-[9px] opacity-85">' + escapeHtml(stMeta.short) + '</span>' : '') +
+                            '</button>';
+                    }).join('');
+                }
             }
         }
 
@@ -9440,7 +9652,7 @@
                     const newReward = RewardsService.awardForPost(rewardKind, reportInput, rewardLabel);
                     AppState.rewards = newReward.state;
                     updatePointsHeaderUI();
-                    AppState.shops = await ShopRepository.listShops();
+                    AppState.shops = await ShopRepository.listShops({ skipExternalSeed: true });
                     AppState.selectedShopId = created.shopId;
                     MapController.clearPickMarker();
                     closeModal('postModal');
@@ -9475,7 +9687,7 @@
 
                     AppState.rewards = rewardObj.state;
                     updatePointsHeaderUI();
-                    AppState.shops = await ShopRepository.listShops();
+                    AppState.shops = await ShopRepository.listShops({ skipExternalSeed: true });
                     closeModal('postModal');
                     updateMyPostsCountUI();
                     renderShops();
@@ -9493,7 +9705,7 @@
             openConfirmModal('この投稿店舗を削除しますか？', async function () {
                 try {
                     await ShopRepository.deleteShop(shopId);
-                    AppState.shops = await ShopRepository.listShops();
+                    AppState.shops = await ShopRepository.listShops({ skipExternalSeed: true });
                     AppState.selectedShopId = null;
                     closeModal('shopDetailModal');
                     updateMyPostsCountUI();
@@ -9511,7 +9723,7 @@
             openConfirmModal('このメニュー投稿を削除しますか？', async function () {
                 try {
                     await ShopRepository.deleteMenu(shopId, menuId);
-                    AppState.shops = await ShopRepository.listShops();
+                    AppState.shops = await ShopRepository.listShops({ skipExternalSeed: true });
                     const shop = AppState.shops.find(function (s) { return s.id === shopId; });
                     if (shop) renderShopDetailContent(shop);
                     updateMyPostsCountUI();
@@ -9529,7 +9741,7 @@
             openConfirmModal('この実食レポを削除しますか？', async function () {
                 try {
                     await ShopRepository.deleteReport(shopId, menuId, reportId);
-                    AppState.shops = await ShopRepository.listShops();
+                    AppState.shops = await ShopRepository.listShops({ skipExternalSeed: true });
                     const shop = AppState.shops.find(function (s) { return s.id === shopId; });
                     if (shop) renderShopDetailContent(shop);
                     updateMyPostsCountUI();
@@ -10315,6 +10527,12 @@
                         break;
                     }
                     case 'apply-filter-modal': applyFilterModal(); break;
+                    case 'apply-quick-preset': applyQuickPreset(trigger.dataset.presetId, trigger.dataset.targetScope); break;
+                    case 'clear-temp-profile':
+                        AppState.tempProfileDislikes = {};
+                        renderProfileIngredients();
+                        showToast('選択中の苦手食材をすべて解除しました', 'info');
+                        break;
                     case 'toggle-profile-ingredient':
                         cycleDislikeLevel(AppState.tempProfileDislikes, trigger.dataset.ingId);
                         renderProfileIngredients();
@@ -10425,6 +10643,9 @@
 
             const pSearch = document.getElementById('profileIngredientSearch');
             if (pSearch) pSearch.addEventListener('input', renderProfileIngredients);
+
+            const postIngSearch = document.getElementById('postIngredientSearch');
+            if (postIngSearch) postIngSearch.addEventListener('input', renderPostQuickPicker);
 
             const cSearch = document.getElementById('chainsSearchInput');
             if (cSearch) cSearch.addEventListener('input', renderChainsModalList);
