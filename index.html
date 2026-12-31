@@ -250,6 +250,7 @@
         /* iOS Safariの入力時自動ズーム防止 */
         @media (max-width: 767px) {
             input[type="text"],
+            input[type="password"],
             input[type="url"],
             textarea,
             select {
@@ -751,7 +752,7 @@
             <div class="px-4 sm:px-5 py-3.5 modal-header-tint border-b border-teal-200/70 flex items-center justify-between shrink-0">
                 <div>
                     <h2 id="profileModalTitle" class="text-base font-bold text-slate-900">マイ偏食プロファイル</h2>
-                    <p class="text-[11px] text-slate-600 mt-0.5">メール・本名・電話番号は不要。匿名IDで端末内に自動保存されます</p>
+                    <p class="text-[11px] text-slate-600 mt-0.5">登録・ログイン不要。設定はこの端末に自動で保存されます</p>
                 </div>
                 <button type="button" data-action="close-modal" data-modal="profileModal" class="p-2 min-w-[40px] min-h-[40px] rounded-full hover:bg-white/80 text-slate-600 flex items-center justify-center" aria-label="プロフィール画面を閉じる">
                     <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
@@ -761,10 +762,10 @@
             <div class="flex-1 overflow-y-auto thin-scroll p-4 sm:p-5 space-y-5">
                 <div class="bg-white/90 border border-indigo-100 rounded-2xl p-4 space-y-3 shadow-sm">
                     <div class="flex items-center justify-between flex-wrap gap-2">
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-900">
-                            <i data-lucide="shield-check" class="w-3.5 h-3.5" aria-hidden="true"></i> アカウント登録不要
+                        <span id="profileAuthStatusBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-900">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5" aria-hidden="true"></i> 登録不要・ゲスト利用中
                         </span>
-                        <span id="profileStorageModeLabel" class="text-[11px] text-slate-600">端末内保存（引継・復元可）</span>
+                        <span id="profileStorageModeLabel" class="text-[11px] text-slate-600">この端末のみに保存</span>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -785,39 +786,28 @@
                         </div>
                     </div>
 
-                    <!-- プロフィール共有・読み込みアクション -->
-                    <div class="pt-2 border-t border-slate-200 flex items-center justify-between gap-2 flex-wrap">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <button type="button" data-action="open-share-profile"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-indigo-600 via-indigo-500 to-sky-500 hover:from-indigo-700 hover:to-sky-600 shadow-sm transition active:scale-95">
-                                <i data-lucide="share-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
-                                <span>プロフィールを共有</span>
-                            </button>
-                            <button type="button" data-action="open-import-shared"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-semibold text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-200 transition">
-                                <i data-lucide="download" class="w-3.5 h-3.5" aria-hidden="true"></i>
-                                <span>共有を読込</span>
-                            </button>
-                            <button type="button" id="profileSavedShopsBtn" data-action="toggle-favorite-from-profile" aria-pressed="false"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-semibold text-slate-800 bg-slate-50 hover:bg-slate-100 border border-slate-200 transition">
-                                <i data-lucide="bookmark" class="w-3.5 h-3.5 text-teal-600" aria-hidden="true"></i>
-                                <span id="profileSavedShopsLabel">保存したお店（<span id="profileSavedCount">0</span>）</span>
-                            </button>
-                            <button type="button" data-action="open-my-posts"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-semibold text-indigo-900 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">
-                                <i data-lucide="file-text" class="w-3.5 h-3.5" aria-hidden="true"></i>
-                                <span>自分の投稿（<span id="profileMyPostsCount">0</span>）</span>
-                            </button>
-                        </div>
-                        <div class="flex items-center gap-2.5 flex-wrap">
-                            <span class="text-[11px] text-slate-600">
-                                匿名ID: <code id="displayUserId" class="bg-slate-50 border border-slate-200 px-1.5 py-0.5 rounded text-slate-800 font-mono">---</code>
-                            </span>
-                            <button type="button" data-action="copy-user-id" class="text-[11px] font-semibold text-slate-600 hover:text-slate-900 underline">IDコピー</button>
-                            <button type="button" data-action="export-profile-backup" class="text-[11px] font-semibold text-teal-700 hover:underline">引継保存</button>
-                            <button type="button" data-action="trigger-import-backup" class="text-[11px] font-semibold text-indigo-700 hover:underline">復元</button>
-                            <input id="importBackupInput" type="file" accept=".json,application/json" class="hidden">
-                        </div>
+                    <!-- よく使うアクション（友達との共有・保存したお店・自分の投稿） -->
+                    <div class="pt-2 border-t border-slate-200 flex items-center gap-2 flex-wrap">
+                        <button type="button" data-action="open-share-profile"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-indigo-600 via-indigo-500 to-sky-500 hover:from-indigo-700 hover:to-sky-600 shadow-sm transition active:scale-95">
+                            <i data-lucide="share-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                            <span>友達に共有</span>
+                        </button>
+                        <button type="button" data-action="open-import-shared"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-semibold text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-200 transition">
+                            <i data-lucide="user-plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                            <span>友達を読込</span>
+                        </button>
+                        <button type="button" id="profileSavedShopsBtn" data-action="toggle-favorite-from-profile" aria-pressed="false"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-semibold text-slate-800 bg-slate-50 hover:bg-slate-100 border border-slate-200 transition">
+                            <i data-lucide="bookmark" class="w-3.5 h-3.5 text-teal-600" aria-hidden="true"></i>
+                            <span id="profileSavedShopsLabel">保存したお店（<span id="profileSavedCount">0</span>）</span>
+                        </button>
+                        <button type="button" data-action="open-my-posts"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-semibold text-indigo-900 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">
+                            <i data-lucide="file-text" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                            <span>自分の投稿（<span id="profileMyPostsCount">0</span>）</span>
+                        </button>
                     </div>
                 </div>
 
@@ -857,6 +847,130 @@
                         class="w-full px-3 py-1.5 text-sm bg-white border border-indigo-200 rounded-xl outline-none focus:ring-2 focus:ring-teal-500">
                     <div id="profileCategoryTabs" class="flex gap-1.5 overflow-x-auto thin-scroll pb-0.5"></div>
                     <div id="profileIngredientsContainer" class="space-y-4"></div>
+                </div>
+
+                <!-- データ引継ぎ・他端末同期（ID＋パスワードログイン／普段は折りたたみ） -->
+                <div class="bg-white/85 border border-slate-200/90 rounded-2xl overflow-hidden shadow-sm">
+                    <button type="button" id="profileAccountToggleBtn" data-action="toggle-profile-account" aria-expanded="false" aria-controls="profileAccountPanel"
+                        class="w-full px-4 py-3 text-left flex items-center justify-between gap-2 hover:bg-slate-50/90 transition">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                                <i data-lucide="key-round" class="w-3.5 h-3.5 text-indigo-600 shrink-0" aria-hidden="true"></i>
+                                <span>データ引継ぎ・他端末同期（IDログイン）</span>
+                            </div>
+                            <p id="profileAccountAccordionSub" class="text-[10px] text-slate-500 mt-0.5">普段は操作不要です。機種変更やPCとの同期をしたいときだけ設定できます</p>
+                        </div>
+                        <i id="profileAccountChevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0 transition-transform" aria-hidden="true"></i>
+                    </button>
+
+                    <div id="profileAccountPanel" class="hidden px-4 pb-4 pt-3 border-t border-slate-100 space-y-3 bg-slate-50/60">
+                        <!-- 未ログイン時：新規作成 / ログイン切替 -->
+                        <div id="accountGuestView" class="space-y-3">
+                            <div class="grid grid-cols-2 gap-1 p-1 bg-indigo-100/75 rounded-xl border border-indigo-200/70" role="tablist" aria-label="IDアカウント操作切替">
+                                <button type="button" id="accountTabRegisterBtn" role="tab" aria-selected="true" data-action="switch-account-tab" data-tab="register"
+                                    class="py-1.5 px-2 min-h-[34px] text-xs font-bold rounded-lg bg-white text-teal-900 shadow-sm transition">新しくIDを作る</button>
+                                <button type="button" id="accountTabLoginBtn" role="tab" aria-selected="false" data-action="switch-account-tab" data-tab="login"
+                                    class="py-1.5 px-2 min-h-[34px] text-xs font-semibold rounded-lg text-slate-700 hover:text-slate-900 transition">既存IDでログイン</button>
+                            </div>
+
+                            <div id="accountAuthErrorBox" class="hidden bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-2.5 text-[11px] leading-relaxed"></div>
+
+                            <!-- 新規作成フォーム -->
+                            <form id="accountRegisterForm" class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-3">
+                                <p class="text-[11px] text-slate-600 leading-relaxed">
+                                    メールアドレス不要。今のマイ偏食・保存したお店・友達リスト・ポイント・自分の投稿管理権限をそのまま引き継いでクラウド同期します。
+                                </p>
+                                <div class="space-y-2.5">
+                                    <div>
+                                        <label for="regLoginIdInput" class="block text-[11px] font-bold text-slate-700 mb-1">ログインID（半角英数字・_・- / 3〜20文字）</label>
+                                        <input id="regLoginIdInput" name="username" type="text" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="例：taro_2026"
+                                            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:border-teal-600 outline-none font-mono">
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                        <div>
+                                            <label for="regPasswordInput" class="block text-[11px] font-bold text-slate-700 mb-1">パスワード（8文字以上）</label>
+                                            <input id="regPasswordInput" name="new-password" type="password" maxlength="64" autocomplete="new-password" placeholder="8文字以上"
+                                                class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:border-teal-600 outline-none">
+                                        </div>
+                                        <div>
+                                            <label for="regPasswordConfirmInput" class="block text-[11px] font-bold text-slate-700 mb-1">パスワード（確認用）</label>
+                                            <input id="regPasswordConfirmInput" type="password" maxlength="64" autocomplete="new-password" placeholder="もう一度入力"
+                                                class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:border-teal-600 outline-none">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-[11px] text-amber-950 leading-relaxed">
+                                    <strong>ご注意：</strong>メールアドレスを登録しないため、<strong>パスワードを忘れると再設定・復旧ができません</strong>。スマホのパスワード保存機能に保存することをおすすめします。
+                                </div>
+                                <button type="submit" id="accountRegisterSubmitBtn"
+                                    class="w-full py-2.5 px-4 min-h-[40px] rounded-xl text-xs font-bold text-white bg-gradient-to-r from-teal-600 to-cyan-500 hover:from-teal-700 hover:to-cyan-600 shadow-sm transition disabled:opacity-50">
+                                    このIDで作成して同期を開始
+                                </button>
+                            </form>
+
+                            <!-- ログインフォーム -->
+                            <form id="accountLoginForm" class="hidden bg-white border border-slate-200 rounded-xl p-3.5 space-y-3">
+                                <p class="text-[11px] text-slate-600 leading-relaxed">
+                                    別の端末で作成したログインIDとパスワードを入力すると、保存済みの設定・ポイント・投稿権限をこの端末へ復元します。
+                                </p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label for="loginIdInput" class="block text-[11px] font-bold text-slate-700 mb-1">ログインID</label>
+                                        <input id="loginIdInput" name="username" type="text" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="例：taro_2026"
+                                            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:border-indigo-600 outline-none font-mono">
+                                    </div>
+                                    <div>
+                                        <label for="loginPasswordInput" class="block text-[11px] font-bold text-slate-700 mb-1">パスワード</label>
+                                        <input id="loginPasswordInput" name="current-password" type="password" maxlength="64" autocomplete="current-password" placeholder="パスワードを入力"
+                                            class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:border-indigo-600 outline-none">
+                                    </div>
+                                </div>
+                                <p class="text-[10px] text-slate-500 leading-relaxed">
+                                    ※ログインすると、この端末の未登録データ（マイ偏食・保存したお店等）はログイン先アカウントのデータに切り替わります。
+                                </p>
+                                <button type="submit" id="accountLoginSubmitBtn"
+                                    class="w-full py-2.5 px-4 min-h-[40px] rounded-xl text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-700 hover:to-sky-600 shadow-sm transition disabled:opacity-50">
+                                    ログインしてデータを復元
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- ログイン中ビュー -->
+                        <div id="accountLoggedInView" class="hidden bg-white border border-indigo-200 rounded-xl p-3.5 space-y-3">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <div class="min-w-0">
+                                    <div class="text-[10px] font-semibold text-indigo-700">クラウド同期中（自動保存）</div>
+                                    <div class="text-sm font-bold text-slate-900 font-mono truncate">@<span id="loggedInLoginIdText">---</span></div>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-900">同期ON</span>
+                            </div>
+                            <p class="text-[11px] text-slate-600 leading-relaxed">
+                                マイ偏食・保存したお店・友達プロフィール・ポイント／背景テーマ・自分の投稿管理権限がこのIDに紐づいて同期されています。新しい端末では同じIDとパスワードでログインするだけで復元できます。
+                            </p>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <button type="button" id="accountSyncNowBtn" data-action="sync-account-now"
+                                    class="flex-1 min-w-[120px] py-2 px-3 min-h-[36px] rounded-xl text-xs font-semibold text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-200 inline-flex items-center justify-center gap-1.5 transition">
+                                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                                    <span>今すぐ同期</span>
+                                </button>
+                                <button type="button" data-action="logout-account"
+                                    class="py-2 px-3.5 min-h-[36px] rounded-xl text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 inline-flex items-center justify-center gap-1.5 transition">
+                                    <i data-lucide="log-out" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                                    <span>ログアウト</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="pt-2.5 border-t border-slate-200/80 flex items-center justify-between gap-2 flex-wrap">
+                            <div class="text-[10px] text-slate-500">
+                                <span class="font-semibold text-slate-600">サポート用ID</span>（不具合・削除依頼の問い合わせ時のみ使用／ログインIDではありません）
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <code id="displayUserId" class="text-[11px] bg-white border border-slate-200 px-2 py-0.5 rounded text-slate-700 font-mono">---</code>
+                                <button type="button" data-action="copy-user-id" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-700 transition">コピー</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -1287,7 +1401,7 @@
                         <p>本サービスでは、氏名・メールアドレス・電話番号等の登録を求めずに利用できます。一方、サービス提供のため以下の情報を取り扱います。</p>
                         <ul class="list-disc pl-5 space-y-1 mt-1">
                             <li><strong>端末内保存データ（localStorage / IndexedDB）：</strong>ランダム発行された匿名ID、任意のニックネーム、苦手食材・辛さ設定、お気に入り、保存済み共有プロフィール、ポイント・背景テーマ設定、キャッシュデータおよび添付写真を保存します。</li>
-                            <li><strong>クラウドデータベース保存データ（Firebase Authentication / Cloud Firestore）：</strong>公開投稿された店舗情報・メニュー情報・実食レポ・修正依頼データおよび匿名認証IDを保存・同期します（添付写真は現時点では端末内のみ保存され、クラウドには送信されません）。</li>
+                            <li><strong>クラウドデータベース保存データ（Firebase Authentication / Cloud Firestore）：</strong>公開投稿された店舗情報・メニュー情報・実食レポ・修正依頼データおよび認証IDを保存・同期します。また、利用者が任意でID＋パスワードによるデータ引継ぎを設定した場合に限り、ログイン認証情報とマイ偏食・お気に入り・共有プロフィール・ポイント／背景テーマ設定をクラウドへ保存・同期します（添付写真は現時点では端末内のみ保存され、クラウドには送信されません）。</li>
                             <li><strong>位置情報：</strong>利用者が「現在地」ボタンを押した場合に限り、ブラウザの位置情報APIを通じて現在地を取得し、地図表示および距離計算に使用します。バックグラウンドでの常時追跡は行いません。</li>
                             <li><strong>共有リンクに含まれる情報：</strong>プロフィール共有機能で生成したURLハッシュには、利用者が指定した表示名・苦手食材・辛さ上限が含まれます。共有相手の選択は利用者の責任で行ってください。</li>
                         </ul>
@@ -3085,6 +3199,12 @@
                     } catch (err) {
                         return { ok: false, persistent: localAvailable, quotaExceeded: isQuotaError(err), error: err };
                     }
+                },
+                remove: function (key) {
+                    delete memoryFallback[key];
+                    if (localAvailable) {
+                        try { window.localStorage.removeItem(key); } catch (e) {}
+                    }
                 }
             };
         })();
@@ -3095,45 +3215,194 @@
             return err;
         }
 
-        // --- 認証サービス（現在は匿名ID・将来Firebase Authへ差し替え） ---
+        // --- 認証サービス（匿名自動開始 ＋ 任意のID＋パスワード認証・Firebase Auth連携） ---
+        const ACCOUNT_EMAIL_DOMAIN = '@id.sukimap.local';
+
         const AuthService = {
-    _cachedUser: null,
-    _fbAuth: null,
-    _ensureFirebase: function () {
-        if (!CONFIG.FIREBASE || !CONFIG.FIREBASE.enabled) return null;
-        if (typeof window.firebase === 'undefined') return null;
-        if (!window.firebase.apps.length) {
-            window.firebase.initializeApp(CONFIG.FIREBASE.firebaseConfig);
-        }
-        this._fbAuth = window.firebase.auth();
-        return this._fbAuth;
-    },
-    getCurrentUser: async function () {
-        if (this._cachedUser) return this._cachedUser;
-        const auth = this._ensureFirebase();
-        if (auth) {
-            const cred = auth.currentUser ? { user: auth.currentUser } : await auth.signInAnonymously();
-            if (cred && cred.user) {
-                SafeStorage.setRaw(CONFIG.STORAGE_KEYS.v4.uid, cred.user.uid);
-                this._cachedUser = { uid: cred.user.uid, isAnonymous: true };
+            _cachedUser: null,
+            _fbAuth: null,
+            _authReadyPromise: null,
+            _ensureFirebase: function () {
+                if (!CONFIG.FIREBASE || !CONFIG.FIREBASE.enabled) return null;
+                if (typeof window.firebase === 'undefined' || !window.firebase.auth) return null;
+                if (!window.firebase.apps.length) {
+                    window.firebase.initializeApp(CONFIG.FIREBASE.firebaseConfig);
+                }
+                this._fbAuth = window.firebase.auth();
+                return this._fbAuth;
+            },
+            _waitForAuthReady: function (auth) {
+                if (!auth) return Promise.resolve(null);
+                if (this._authReadyPromise) return this._authReadyPromise;
+                this._authReadyPromise = new Promise(function (resolve) {
+                    let settled = false;
+                    let unsub = null;
+                    const done = function (u) {
+                        if (settled) return;
+                        settled = true;
+                        if (typeof unsub === 'function') {
+                            try { unsub(); } catch (e) {}
+                        }
+                        resolve(u || null);
+                    };
+                    const timer = setTimeout(function () { done(auth.currentUser); }, 4500);
+                    unsub = auth.onAuthStateChanged(function (u) {
+                        clearTimeout(timer);
+                        done(u);
+                    }, function () {
+                        clearTimeout(timer);
+                        done(auth.currentUser);
+                    });
+                });
+                return this._authReadyPromise;
+            },
+            _extractLoginId: function (fbUser) {
+                if (!fbUser || !fbUser.email) return '';
+                const em = String(fbUser.email).toLowerCase();
+                if (em.endsWith(ACCOUNT_EMAIL_DOMAIN)) {
+                    return em.slice(0, -ACCOUNT_EMAIL_DOMAIN.length);
+                }
+                return '';
+            },
+            _toUserRecord: function (fbUser) {
+                const loginId = this._extractLoginId(fbUser);
+                const isAnon = !!fbUser.isAnonymous && !loginId;
+                return {
+                    uid: fbUser.uid,
+                    isAnonymous: isAnon,
+                    loginId: loginId
+                };
+            },
+            normalizeLoginId: function (rawId) {
+                return String(rawId || '').trim().toLowerCase();
+            },
+            validateCredentials: function (rawId, password, isRegister) {
+                const loginId = this.normalizeLoginId(rawId);
+                if (!/^[a-z0-9][a-z0-9_-]{2,19}$/.test(loginId)) {
+                    throw createServiceError('INVALID_LOGIN_ID', 'ログインIDは半角英数字から始まる3〜20文字（英数字・_・-のみ）で入力してください。');
+                }
+                const pw = String(password || '');
+                if (pw.length < 8 || pw.length > 64 || !pw.trim()) {
+                    throw createServiceError('INVALID_PASSWORD', isRegister ? 'パスワードは8文字以上（64文字以内）で入力してください。' : 'パスワードは8文字以上で入力してください。');
+                }
+                return { loginId: loginId, email: loginId + ACCOUNT_EMAIL_DOMAIN, password: pw };
+            },
+            mapAuthError: function (err) {
+                const code = (err && err.code) ? String(err.code) : '';
+                if (code === 'auth/email-already-in-use' || code === 'auth/credential-already-in-use') {
+                    return 'このログインIDはすでに使われています。別のIDをお試しください。';
+                }
+                if (code === 'auth/wrong-password' || code === 'auth/invalid-credential' || code === 'auth/invalid-login-credentials' || code === 'auth/user-not-found') {
+                    return 'ログインIDまたはパスワードが正しくありません。';
+                }
+                if (code === 'auth/weak-password') {
+                    return 'パスワードは8文字以上で設定してください。';
+                }
+                if (code === 'auth/too-many-requests') {
+                    return 'ログイン試行回数が多すぎます。しばらく時間をおいて再度お試しください。';
+                }
+                if (code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation') {
+                    return 'サーバー側でID＋パスワード認証が有効化されていません（Firebase Consoleで「メール／パスワード」を有効にしてください）。';
+                }
+                if (code === 'auth/network-request-failed') {
+                    return '通信エラーが発生しました。インターネット接続をご確認ください。';
+                }
+                if (code === 'auth/provider-already-linked') {
+                    return 'すでにIDと連携済みです。';
+                }
+                return (err && err.message) || '認証処理に失敗しました。';
+            },
+            getCurrentUser: async function () {
+                if (this._cachedUser) return this._cachedUser;
+                const auth = this._ensureFirebase();
+                if (auth) {
+                    try {
+                        let fbUser = auth.currentUser;
+                        if (!fbUser) {
+                            fbUser = await this._waitForAuthReady(auth);
+                        }
+                        if (!fbUser) {
+                            const cred = await auth.signInAnonymously();
+                            fbUser = cred && cred.user ? cred.user : null;
+                        }
+                        if (fbUser) {
+                            SafeStorage.setRaw(CONFIG.STORAGE_KEYS.v4.uid, fbUser.uid);
+                            this._cachedUser = this._toUserRecord(fbUser);
+                            return this._cachedUser;
+                        }
+                    } catch (err) {
+                        console.warn('Firebase Auth fallback to local uid:', err);
+                    }
+                }
+                let uid = SafeStorage.getRaw(CONFIG.STORAGE_KEYS.v4.uid) || '';
+                if (!uid) uid = SafeStorage.getRaw(CONFIG.STORAGE_KEYS.v3.uid) || '';
+                if (!uid) uid = Util.generateId('sk');
+                SafeStorage.setRaw(CONFIG.STORAGE_KEYS.v4.uid, uid);
+                this._cachedUser = { uid: uid, isAnonymous: true, loginId: '' };
+                return this._cachedUser;
+            },
+            registerWithIdPassword: async function (rawId, password) {
+                const creds = this.validateCredentials(rawId, password, true);
+                const auth = this._ensureFirebase();
+                if (!auth || !window.firebase || !window.firebase.auth || !window.firebase.auth.EmailAuthProvider) {
+                    throw createServiceError('AUTH_UNAVAILABLE', '通信環境またはサーバー設定によりID登録を利用できません。');
+                }
+                try {
+                    let fbUser = auth.currentUser || await this._waitForAuthReady(auth);
+                    let resultCred = null;
+                    if (fbUser && fbUser.isAnonymous) {
+                        const emailCred = window.firebase.auth.EmailAuthProvider.credential(creds.email, creds.password);
+                        resultCred = await fbUser.linkWithCredential(emailCred);
+                    } else {
+                        resultCred = await auth.createUserWithEmailAndPassword(creds.email, creds.password);
+                    }
+                    const nextUser = (resultCred && resultCred.user) ? resultCred.user : auth.currentUser;
+                    if (!nextUser) throw createServiceError('AUTH_FAILED', 'ID作成後の認証情報取得に失敗しました。');
+                    SafeStorage.setRaw(CONFIG.STORAGE_KEYS.v4.uid, nextUser.uid);
+                    this._cachedUser = { uid: nextUser.uid, isAnonymous: false, loginId: creds.loginId };
+                    return this._cachedUser;
+                } catch (err) {
+                    throw createServiceError((err && err.code) || 'AUTH_ERROR', this.mapAuthError(err));
+                }
+            },
+            loginWithIdPassword: async function (rawId, password) {
+                const creds = this.validateCredentials(rawId, password, false);
+                const auth = this._ensureFirebase();
+                if (!auth) {
+                    throw createServiceError('AUTH_UNAVAILABLE', '通信環境またはサーバー設定によりログインを利用できません。');
+                }
+                try {
+                    const resultCred = await auth.signInWithEmailAndPassword(creds.email, creds.password);
+                    const nextUser = (resultCred && resultCred.user) ? resultCred.user : auth.currentUser;
+                    if (!nextUser) throw createServiceError('AUTH_FAILED', 'ログイン情報の取得に失敗しました。');
+                    SafeStorage.setRaw(CONFIG.STORAGE_KEYS.v4.uid, nextUser.uid);
+                    this._cachedUser = { uid: nextUser.uid, isAnonymous: false, loginId: creds.loginId };
+                    return this._cachedUser;
+                } catch (err) {
+                    throw createServiceError((err && err.code) || 'AUTH_ERROR', this.mapAuthError(err));
+                }
+            },
+            logout: async function () {
+                const auth = this._ensureFirebase();
+                this._cachedUser = null;
+                this._authReadyPromise = null;
+                if (auth) {
+                    try { await auth.signOut(); } catch (e) {}
+                    try {
+                        const cred = await auth.signInAnonymously();
+                        if (cred && cred.user) {
+                            SafeStorage.setRaw(CONFIG.STORAGE_KEYS.v4.uid, cred.user.uid);
+                            this._cachedUser = this._toUserRecord(cred.user);
+                            return this._cachedUser;
+                        }
+                    } catch (e) {}
+                }
+                const newUid = Util.generateId('sk');
+                SafeStorage.setRaw(CONFIG.STORAGE_KEYS.v4.uid, newUid);
+                this._cachedUser = { uid: newUid, isAnonymous: true, loginId: '' };
                 return this._cachedUser;
             }
-        }
-        let uid = SafeStorage.getRaw(CONFIG.STORAGE_KEYS.v4.uid) || '';
-        if (!uid) uid = SafeStorage.getRaw(CONFIG.STORAGE_KEYS.v3.uid) || '';
-        if (!uid) uid = Util.generateId('sk');
-        SafeStorage.setRaw(CONFIG.STORAGE_KEYS.v4.uid, uid);
-        this._cachedUser = { uid: uid, isAnonymous: true };
-        return this._cachedUser;
-    },
-    setUidForImport: async function (newUid) {
-        const clean = String(newUid || '').trim();
-        if (!clean || clean.length < 4) return this.getCurrentUser();
-        SafeStorage.setRaw(CONFIG.STORAGE_KEYS.v4.uid, clean);
-        this._cachedUser = { uid: clean, isAnonymous: true };
-        return this._cachedUser;
-    }
-};
+        };
 
         // --- レート制限フック（連続投稿・連続通報の防止） ---
         const RateLimitService = {
@@ -4745,6 +5014,7 @@
                         }
                     }
 
+                    UserCloudSync.pushSilent();
                     return { liked: liked, likedReportIds: list, syncedLikes: syncedLikes };
                 },
                 submitFlag: async function (flagInput) {
@@ -4774,6 +5044,196 @@
                         await fs.collection('flags').doc(flagDoc.id).set(flagDoc);
                     }
                     return flagDoc;
+                }
+            };
+        })();
+
+        // --- ユーザー個人データのクラウド自動同期（IDログイン中のみ users/{uid} へ保存・復元） ---
+        const UserCloudSync = (function () {
+            function getFirestoreDb() {
+                if (!CONFIG.FIREBASE || !CONFIG.FIREBASE.enabled) return null;
+                if (typeof window.firebase === 'undefined' || !window.firebase.firestore) return null;
+                try {
+                    if (!window.firebase.apps.length) {
+                        window.firebase.initializeApp(CONFIG.FIREBASE.firebaseConfig);
+                    }
+                    return window.firebase.firestore();
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function sanitizeProfileObj(raw) {
+                const cleanDislikes = {};
+                if (raw && raw.dislikes && typeof raw.dislikes === 'object') {
+                    Object.keys(raw.dislikes).forEach(function (k) {
+                        if (INGREDIENT_MAP[k] && DISLIKE_LEVEL_META[raw.dislikes[k]]) {
+                            cleanDislikes[k] = raw.dislikes[k];
+                        }
+                    });
+                }
+                return {
+                    schemaVersion: CONFIG.SCHEMA_VERSION,
+                    nickname: (raw && typeof raw.nickname === 'string') ? raw.nickname.slice(0, 20) : '',
+                    spiceLimit: (raw && typeof raw.spiceLimit === 'number' && !isNaN(raw.spiceLimit)) ? raw.spiceLimit : 2,
+                    dislikes: cleanDislikes,
+                    favorites: (raw && Array.isArray(raw.favorites)) ? raw.favorites.filter(function (id) { return typeof id === 'string'; }) : [],
+                    updatedAt: Util.nowIso()
+                };
+            }
+
+            function sanitizeSharedProfilesList(list) {
+                if (!Array.isArray(list)) return [];
+                const now = Util.nowIso();
+                return list
+                    .filter(function (item) { return item && typeof item === 'object' && typeof item.id === 'string'; })
+                    .map(function (item) {
+                        const spDislikes = {};
+                        if (item.dislikes && typeof item.dislikes === 'object') {
+                            Object.keys(item.dislikes).forEach(function (k) {
+                                if (INGREDIENT_MAP[k] && DISLIKE_LEVEL_META[item.dislikes[k]]) {
+                                    spDislikes[k] = item.dislikes[k];
+                                }
+                            });
+                        }
+                        const spSpice = Number(item.spiceLimit);
+                        return {
+                            id: item.id,
+                            name: (typeof item.name === 'string' && item.name.trim()) ? item.name.trim().slice(0, 20) : '共有プロフィール',
+                            spiceLimit: Number.isInteger(spSpice) && spSpice >= 0 && spSpice <= 4 ? spSpice : 2,
+                            dislikes: spDislikes,
+                            source: item.source || 'cloud',
+                            importedAt: item.importedAt || Util.formatToday(),
+                            createdAt: Util.toIsoString(item.createdAt || now),
+                            updatedAt: now
+                        };
+                    });
+            }
+
+            function buildSnapshotPayload(user) {
+                const profile = SafeStorage.getJson(CONFIG.STORAGE_KEYS.v4.profile, null) || ProfileRepository.getDefaultProfile();
+                const rewards = RewardsService.getState();
+                const sharedProfiles = SafeStorage.getJson(CONFIG.STORAGE_KEYS.v4.sharedProfiles, []);
+                const groupState = SafeStorage.getJson(CONFIG.STORAGE_KEYS.v4.groupState, { participantIds: [], matchType: 'same_menu', panelCollapsed: false });
+                const likedReportIds = SafeStorage.getJson(CONFIG.STORAGE_KEYS.v4.likedReports, []);
+                return {
+                    schemaVersion: CONFIG.SCHEMA_VERSION,
+                    loginId: user.loginId || '',
+                    profile: {
+                        nickname: typeof profile.nickname === 'string' ? profile.nickname.slice(0, 20) : '',
+                        spiceLimit: typeof profile.spiceLimit === 'number' ? profile.spiceLimit : 2,
+                        dislikes: Object.assign({}, profile.dislikes || {}),
+                        favorites: Array.isArray(profile.favorites) ? profile.favorites.slice() : []
+                    },
+                    rewards: rewards,
+                    sharedProfiles: Array.isArray(sharedProfiles) ? sharedProfiles : [],
+                    groupState: {
+                        participantIds: Array.isArray(groupState.participantIds) ? groupState.participantIds.slice(0, CONFIG.LIMITS.groupMaxParticipants - 1) : [],
+                        matchType: groupState.matchType === 'separate_menu' ? 'separate_menu' : 'same_menu',
+                        panelCollapsed: !!groupState.panelCollapsed
+                    },
+                    likedReportIds: Array.isArray(likedReportIds) ? likedReportIds.slice() : [],
+                    updatedAt: Util.nowIso()
+                };
+            }
+
+            function applyCloudDocToLocal(data) {
+                if (!data || typeof data !== 'object') return;
+                if (data.profile && typeof data.profile === 'object') {
+                    SafeStorage.setJson(CONFIG.STORAGE_KEYS.v4.profile, sanitizeProfileObj(data.profile));
+                }
+                if (data.rewards && typeof data.rewards === 'object') {
+                    SafeStorage.setJson(CONFIG.STORAGE_KEYS.v4.rewards, RewardsService.normalizeState(data.rewards));
+                }
+                let validSpIds = [];
+                if (Array.isArray(data.sharedProfiles)) {
+                    const cleanSp = sanitizeSharedProfilesList(data.sharedProfiles);
+                    SafeStorage.setJson(CONFIG.STORAGE_KEYS.v4.sharedProfiles, cleanSp);
+                    validSpIds = cleanSp.map(function (sp) { return sp.id; });
+                } else {
+                    const curSp = SafeStorage.getJson(CONFIG.STORAGE_KEYS.v4.sharedProfiles, []);
+                    validSpIds = Array.isArray(curSp) ? curSp.map(function (sp) { return sp.id; }) : [];
+                }
+                if (data.groupState && typeof data.groupState === 'object') {
+                    const pids = Array.isArray(data.groupState.participantIds)
+                        ? data.groupState.participantIds.filter(function (id, idx, arr) {
+                            return typeof id === 'string' && validSpIds.indexOf(id) !== -1 && arr.indexOf(id) === idx;
+                        }).slice(0, CONFIG.LIMITS.groupMaxParticipants - 1)
+                        : [];
+                    SafeStorage.setJson(CONFIG.STORAGE_KEYS.v4.groupState, {
+                        participantIds: pids,
+                        matchType: data.groupState.matchType === 'separate_menu' ? 'separate_menu' : 'same_menu',
+                        panelCollapsed: !!data.groupState.panelCollapsed,
+                        updatedAt: Util.nowIso()
+                    });
+                }
+                if (Array.isArray(data.likedReportIds)) {
+                    const cleanLikes = data.likedReportIds.filter(function (id) { return typeof id === 'string'; });
+                    SafeStorage.setJson(CONFIG.STORAGE_KEYS.v4.likedReports, cleanLikes);
+                }
+            }
+
+            return {
+                pushAll: async function (options) {
+                    const opts = options || {};
+                    const user = await AuthService.getCurrentUser();
+                    if (!user || user.isAnonymous) return { synced: false, reason: 'anonymous' };
+                    const fs = getFirestoreDb();
+                    if (!fs) return { synced: false, reason: 'no_firestore' };
+                    try {
+                        const payload = buildSnapshotPayload(user);
+                        await fs.collection('users').doc(user.uid).set(payload, { merge: true });
+                        return { synced: true };
+                    } catch (err) {
+                        console.warn('UserCloudSync push error:', err);
+                        if (opts.throwOnError) {
+                            const code = (err && err.code) || '';
+                            if (code === 'permission-denied') {
+                                throw createServiceError('PERMISSION_DENIED', 'Firestoreのセキュリティルールで users コレクションへの書き込みが許可されていません。');
+                            }
+                            throw createServiceError('SYNC_FAILED', 'クラウド同期に失敗しました。通信環境をご確認ください。');
+                        }
+                        return { synced: false, error: err };
+                    }
+                },
+                pushSilent: function () {
+                    this.pushAll({ throwOnError: false }).catch(function () {});
+                },
+                pullToLocal: async function (options) {
+                    const opts = options || {};
+                    const user = await AuthService.getCurrentUser();
+                    if (!user || user.isAnonymous) return { pulled: false, reason: 'anonymous' };
+                    const fs = getFirestoreDb();
+                    if (!fs) return { pulled: false, reason: 'no_firestore' };
+                    try {
+                        const snap = await fs.collection('users').doc(user.uid).get();
+                        if (snap.exists && snap.data()) {
+                            applyCloudDocToLocal(snap.data());
+                            return { pulled: true, existed: true };
+                        }
+                        // 初回同期データが未作成の場合は現在データを保存しておく
+                        if (opts.uploadIfMissing) {
+                            await this.pushAll({ throwOnError: !!opts.throwOnError });
+                        }
+                        return { pulled: false, existed: false };
+                    } catch (err) {
+                        console.warn('UserCloudSync pull error:', err);
+                        if (opts.throwOnError) {
+                            const code = (err && err.code) || '';
+                            if (code === 'permission-denied') {
+                                throw createServiceError('PERMISSION_DENIED', 'Firestoreのセキュリティルールで users コレクションの読み取りが許可されていません。');
+                            }
+                            throw createServiceError('SYNC_FAILED', 'クラウドからのデータ取得に失敗しました。');
+                        }
+                        return { pulled: false, error: err };
+                    }
+                },
+                clearLocalPersonalData: function () {
+                    SafeStorage.remove(CONFIG.STORAGE_KEYS.v4.profile);
+                    SafeStorage.remove(CONFIG.STORAGE_KEYS.v4.sharedProfiles);
+                    SafeStorage.remove(CONFIG.STORAGE_KEYS.v4.groupState);
+                    SafeStorage.remove(CONFIG.STORAGE_KEYS.v4.rewards);
+                    SafeStorage.remove(CONFIG.STORAGE_KEYS.v4.likedReports);
                 }
             };
         })();
@@ -4817,6 +5277,7 @@
                 if (!res.ok && res.quotaExceeded) {
                     throw createServiceError('STORAGE_QUOTA_EXCEEDED', '端末の保存容量が上限に達しているため保存できませんでした。');
                 }
+                UserCloudSync.pushSilent();
                 return payload;
             },
             toggleFavorite: async function (shopId) {
@@ -4864,6 +5325,7 @@
                 if (!res.ok && res.quotaExceeded) {
                     throw createServiceError('STORAGE_QUOTA_EXCEEDED', '保存容量が上限に達しているため保存できませんでした。');
                 }
+                UserCloudSync.pushSilent();
                 return { record: record, sharedProfiles: list };
             },
             updateSharedProfile: async function (spId, input) {
@@ -4887,11 +5349,13 @@
                 if (!res.ok && res.quotaExceeded) {
                     throw createServiceError('STORAGE_QUOTA_EXCEEDED', '保存容量が上限に達しているため保存できませんでした。');
                 }
+                UserCloudSync.pushSilent();
                 return { record: updated, sharedProfiles: nextList };
             },
             deleteSharedProfile: async function (spId) {
                 const list = (await this.listSharedProfiles()).filter(function (item) { return item.id !== spId; });
                 SafeStorage.setJson(CONFIG.STORAGE_KEYS.v4.sharedProfiles, list);
+                UserCloudSync.pushSilent();
                 return list;
             },
             getGroupState: async function (validSharedProfileIds) {
@@ -4919,49 +5383,8 @@
                     updatedAt: Util.nowIso()
                 };
                 SafeStorage.setJson(CONFIG.STORAGE_KEYS.v4.groupState, payload);
+                UserCloudSync.pushSilent();
                 return payload;
-            },
-            exportBackup: async function () {
-                const user = await AuthService.getCurrentUser();
-                const profile = await this.getProfile();
-                const rewards = RewardsService.getState();
-                return {
-                    app: CONFIG.APP_NAME,
-                    version: CONFIG.SCHEMA_VERSION,
-                    uid: user.uid,
-                    profile: profile,
-                    rewards: rewards,
-                    exportedAt: Util.nowIso()
-                };
-            },
-            importBackup: async function (data) {
-                if (!data || data.app !== CONFIG.APP_NAME || !data.profile) {
-                    throw createServiceError('INVALID_BACKUP', '正しい引継ファイルではありません。');
-                }
-                if (typeof data.uid === 'string' && data.uid.length > 3) {
-                    await AuthService.setUidForImport(data.uid);
-                }
-                const cleanRestoredDislikes = {};
-                if (data.profile.dislikes && typeof data.profile.dislikes === 'object') {
-                    Object.keys(data.profile.dislikes).forEach(function (k) {
-                        if (INGREDIENT_MAP[k] && DISLIKE_LEVEL_META[data.profile.dislikes[k]]) {
-                            cleanRestoredDislikes[k] = data.profile.dislikes[k];
-                        }
-                    });
-                }
-                const restored = {
-                    nickname: typeof data.profile.nickname === 'string' ? data.profile.nickname.slice(0, 20) : '',
-                    spiceLimit: typeof data.profile.spiceLimit === 'number' ? data.profile.spiceLimit : 2,
-                    dislikes: cleanRestoredDislikes,
-                    favorites: Array.isArray(data.profile.favorites) ? data.profile.favorites : []
-                };
-                await this.saveProfile(restored);
-                let restoredRewards = RewardsService.getState();
-                if (data.rewards && typeof data.rewards === 'object') {
-                    restoredRewards = RewardsService.saveState(data.rewards);
-                }
-                const user = await AuthService.getCurrentUser();
-                return { uid: user.uid, profile: restored, rewards: restoredRewards };
             }
         };
 
@@ -5012,6 +5435,7 @@
             saveState: function (state) {
                 const clean = this.normalizeState(state);
                 SafeStorage.setJson(CONFIG.STORAGE_KEYS.v4.rewards, clean);
+                UserCloudSync.pushSilent();
                 return clean;
             },
             calcPostReward: function (postKind, reportInput) {
@@ -5089,6 +5513,9 @@
         // 将来: state.jsへ分離
         const AppState = {
             anonUid: '',
+            isAnonymous: true,
+            loginId: '',
+            accountAuthTab: 'register',
             shops: [],
             likedReportIds: [],
             sharedProfiles: [],
@@ -8505,17 +8932,107 @@
             document.getElementById('profileIngredientSearch').value = '';
             document.getElementById('displayUserId').textContent = AppState.anonUid;
 
-            const storageLbl = document.getElementById('profileStorageModeLabel');
-            if (storageLbl) {
-                storageLbl.textContent = SafeStorage.isPersistent() ? '端末内保存（引継・復元可）' : '一時メモリモード（保存制限中）';
-            }
-
+            setProfileAccountOpen(false);
+            renderAccountSectionUI();
             updateMyPostsCountUI();
             updateProfileSavedBtnUI();
             renderSavedSharedProfiles();
             renderCategoryJumpTabs('profileCategoryTabs', 'pcat');
             renderProfileIngredients();
             openModal('profileModal');
+        }
+
+        function setProfileAccountOpen(isOpen) {
+            const panel = document.getElementById('profileAccountPanel');
+            const btn = document.getElementById('profileAccountToggleBtn');
+            const chev = document.getElementById('profileAccountChevron');
+            if (panel) panel.classList.toggle('hidden', !isOpen);
+            if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            if (chev) chev.classList.toggle('rotate-180', !!isOpen);
+        }
+
+        function toggleProfileAccountPanel() {
+            const panel = document.getElementById('profileAccountPanel');
+            if (!panel) return;
+            const willOpen = panel.classList.contains('hidden');
+            setProfileAccountOpen(willOpen);
+            if (willOpen) renderAccountSectionUI();
+        }
+
+        function setAccountAuthTab(tab) {
+            AppState.accountAuthTab = (tab === 'login') ? 'login' : 'register';
+            const regBtn = document.getElementById('accountTabRegisterBtn');
+            const loginBtn = document.getElementById('accountTabLoginBtn');
+            const regForm = document.getElementById('accountRegisterForm');
+            const loginForm = document.getElementById('accountLoginForm');
+            const errBox = document.getElementById('accountAuthErrorBox');
+            if (errBox) { errBox.textContent = ''; errBox.classList.add('hidden'); }
+
+            const isReg = AppState.accountAuthTab === 'register';
+            if (regBtn) {
+                regBtn.setAttribute('aria-selected', isReg ? 'true' : 'false');
+                regBtn.className = isReg
+                    ? 'py-1.5 px-2 min-h-[34px] text-xs font-bold rounded-lg bg-white text-teal-900 shadow-sm transition'
+                    : 'py-1.5 px-2 min-h-[34px] text-xs font-semibold rounded-lg text-slate-700 hover:text-slate-900 transition';
+            }
+            if (loginBtn) {
+                loginBtn.setAttribute('aria-selected', !isReg ? 'true' : 'false');
+                loginBtn.className = !isReg
+                    ? 'py-1.5 px-2 min-h-[34px] text-xs font-bold rounded-lg bg-white text-indigo-900 shadow-sm transition'
+                    : 'py-1.5 px-2 min-h-[34px] text-xs font-semibold rounded-lg text-slate-700 hover:text-slate-900 transition';
+            }
+            if (regForm) regForm.classList.toggle('hidden', !isReg);
+            if (loginForm) loginForm.classList.toggle('hidden', isReg);
+        }
+
+        function showAccountAuthError(msg) {
+            const errBox = document.getElementById('accountAuthErrorBox');
+            if (!errBox) return;
+            if (!msg) {
+                errBox.textContent = '';
+                errBox.classList.add('hidden');
+            } else {
+                errBox.textContent = msg;
+                errBox.classList.remove('hidden');
+            }
+        }
+
+        function renderAccountSectionUI() {
+            const isLoggedIn = !AppState.isAnonymous && !!AppState.loginId;
+            const badgeEl = document.getElementById('profileAuthStatusBadge');
+            const storageLbl = document.getElementById('profileStorageModeLabel');
+            const accSub = document.getElementById('profileAccountAccordionSub');
+            const guestView = document.getElementById('accountGuestView');
+            const loggedInView = document.getElementById('accountLoggedInView');
+            const idTextEl = document.getElementById('loggedInLoginIdText');
+            const uidEl = document.getElementById('displayUserId');
+
+            if (uidEl) uidEl.textContent = AppState.anonUid || '---';
+
+            if (isLoggedIn) {
+                if (badgeEl) {
+                    badgeEl.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-900';
+                    badgeEl.innerHTML = '<i data-lucide="cloud-check" class="w-3.5 h-3.5" aria-hidden="true"></i> ログイン中：@' + escapeHtml(AppState.loginId);
+                }
+                if (storageLbl) storageLbl.textContent = 'クラウド自動同期ON';
+                if (accSub) accSub.textContent = '現在 @' + AppState.loginId + ' で自動同期中です（再同期・ログアウトはこちら）';
+                if (guestView) guestView.classList.add('hidden');
+                if (loggedInView) loggedInView.classList.remove('hidden');
+                if (idTextEl) idTextEl.textContent = AppState.loginId;
+            } else {
+                if (badgeEl) {
+                    badgeEl.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-900';
+                    badgeEl.innerHTML = '<i data-lucide="shield-check" class="w-3.5 h-3.5" aria-hidden="true"></i> 登録不要・ゲスト利用中';
+                }
+                if (storageLbl) {
+                    storageLbl.textContent = SafeStorage.isPersistent() ? 'この端末のみに保存' : '一時メモリモード（保存制限中）';
+                }
+                if (accSub) accSub.textContent = '普段は操作不要です。機種変更やPCとの同期をしたいときだけ設定できます';
+                if (guestView) guestView.classList.remove('hidden');
+                if (loggedInView) loggedInView.classList.add('hidden');
+                setAccountAuthTab(AppState.accountAuthTab || 'register');
+            }
+            safeCreateIcons();
         }
 
         function renderProfileIngredients() {
@@ -8592,53 +9109,172 @@
             }
         }
 
-        async function exportProfileBackup() {
+        async function handleAccountRegisterSubmit(event) {
+            event.preventDefault();
+            showAccountAuthError('');
+
+            const idInp = document.getElementById('regLoginIdInput');
+            const pwInp = document.getElementById('regPasswordInput');
+            const pwConfirmInp = document.getElementById('regPasswordConfirmInput');
+            const submitBtn = document.getElementById('accountRegisterSubmitBtn');
+
+            const rawId = idInp ? idInp.value : '';
+            const pw = pwInp ? pwInp.value : '';
+            const pw2 = pwConfirmInp ? pwConfirmInp.value : '';
+
+            if (pw !== pw2) {
+                showAccountAuthError('確認用パスワードが一致していません。');
+                return;
+            }
+
+            if (submitBtn) submitBtn.disabled = true;
             try {
-                const payload = await ProfileRepository.exportBackup();
-                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'sukimap-profile-' + payload.uid + '.json';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-                showToast('引継JSONファイルを保存しました', 'success');
+                // 画面上で編集中のプロフィール入力があれば先に保存してからクラウド同期する
+                const nickEl = document.getElementById('profileNickname');
+                const spEl = document.getElementById('profileSpiceLimit');
+                if (nickEl) AppState.userProfile.nickname = nickEl.value.trim().slice(0, 20);
+                if (spEl) {
+                    const spNum = Number(spEl.value);
+                    if (!isNaN(spNum)) AppState.userProfile.spiceLimit = spNum;
+                }
+                AppState.userProfile.dislikes = Object.assign({}, AppState.tempProfileDislikes);
+                await ProfileRepository.saveProfile(AppState.userProfile);
+
+                const user = await AuthService.registerWithIdPassword(rawId, pw);
+                AppState.anonUid = user.uid;
+                AppState.isAnonymous = false;
+                AppState.loginId = user.loginId;
+
+                let syncWarning = '';
+                try {
+                    await UserCloudSync.pushAll({ throwOnError: true });
+                } catch (syncErr) {
+                    syncWarning = (syncErr && syncErr.message) ? ('（' + syncErr.message + '）') : '';
+                }
+
+                if (pwInp) pwInp.value = '';
+                if (pwConfirmInp) pwConfirmInp.value = '';
+                updateProfileHeaderUI();
+                updateMyPostsCountUI();
+                renderAccountSectionUI();
+                showToast('ID「@' + user.loginId + '」を作成しました！' + syncWarning, syncWarning ? 'info' : 'success');
             } catch (err) {
-                showToast((err && err.message) || '引継ファイルの書き出しに失敗しました', 'error');
+                showAccountAuthError((err && err.message) || 'IDの作成に失敗しました。');
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
             }
         }
 
-        function handleImportBackup(event) {
-            const file = event.target.files && event.target.files[0];
-            event.target.value = '';
-            if (!file) return;
-            if (file.size > CONFIG.LIMITS.importJsonMaxBytes) {
-                showToast('ファイルサイズが大きすぎます（50KB以下）', 'error');
-                return;
+        async function handleAccountLoginSubmit(event) {
+            event.preventDefault();
+            showAccountAuthError('');
+
+            const idInp = document.getElementById('loginIdInput');
+            const pwInp = document.getElementById('loginPasswordInput');
+            const submitBtn = document.getElementById('accountLoginSubmitBtn');
+
+            const rawId = idInp ? idInp.value : '';
+            const pw = pwInp ? pwInp.value : '';
+
+            if (submitBtn) submitBtn.disabled = true;
+            try {
+                const user = await AuthService.loginWithIdPassword(rawId, pw);
+                AppState.anonUid = user.uid;
+                AppState.isAnonymous = false;
+                AppState.loginId = user.loginId;
+
+                const pullRes = await UserCloudSync.pullToLocal({ uploadIfMissing: true, throwOnError: true });
+                await refreshStateFromServices({ skipExternalSeed: true, forceCloudRefresh: true, skipUserPull: true });
+
+                if (pwInp) pwInp.value = '';
+                AppState.tempProfileDislikes = Object.assign({}, AppState.userProfile.dislikes);
+                const nickEl = document.getElementById('profileNickname');
+                const spEl = document.getElementById('profileSpiceLimit');
+                if (nickEl) nickEl.value = AppState.userProfile.nickname || '';
+                if (spEl) spEl.value = String(AppState.userProfile.spiceLimit);
+
+                updateProfileHeaderUI();
+                updatePointsHeaderUI();
+                updateMyPostsCountUI();
+                updateProfileSavedBtnUI();
+                renderSavedSharedProfiles();
+                renderProfileIngredients();
+                renderGroupSearchPanel();
+                renderAccountSectionUI();
+                renderShops();
+
+                showToast(pullRes.existed
+                    ? ('@' + user.loginId + ' にログインし、データを復元しました')
+                    : ('@' + user.loginId + ' にログインしました'), 'success');
+            } catch (err) {
+                showAccountAuthError((err && err.message) || 'ログインに失敗しました。');
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
             }
-            const reader = new FileReader();
-            reader.onload = async function () {
-                try {
-                    const data = JSON.parse(String(reader.result));
-                    const restored = await ProfileRepository.importBackup(data);
-                    AppState.anonUid = restored.uid;
-                    AppState.userProfile = restored.profile;
-                    if (restored.rewards) {
-                        AppState.rewards = restored.rewards;
-                        applyBackgroundTheme(AppState.rewards.activeTheme);
+        }
+
+        async function handleAccountSyncNow() {
+            const btn = document.getElementById('accountSyncNowBtn');
+            if (btn) btn.disabled = true;
+            try {
+                await UserCloudSync.pushAll({ throwOnError: true });
+                await UserCloudSync.pullToLocal({ uploadIfMissing: false, throwOnError: true });
+                await refreshStateFromServices({ skipExternalSeed: true, forceCloudRefresh: true, skipUserPull: true });
+                AppState.tempProfileDislikes = Object.assign({}, AppState.userProfile.dislikes);
+                updateProfileHeaderUI();
+                updatePointsHeaderUI();
+                updateMyPostsCountUI();
+                updateProfileSavedBtnUI();
+                renderSavedSharedProfiles();
+                renderProfileIngredients();
+                renderGroupSearchPanel();
+                renderAccountSectionUI();
+                renderShops();
+                showToast('クラウドと同期しました', 'success');
+            } catch (err) {
+                showToast((err && err.message) || '同期に失敗しました', 'error');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function handleAccountLogout() {
+            openConfirmModal(
+                'ログアウトしますか？クラウドに保存されたデータはそのまま残り、この端末はゲスト状態（初期設定）に戻ります。再度ログインすればいつでも復元できます。',
+                async function () {
+                    try {
+                        await UserCloudSync.pushAll({ throwOnError: false });
+                        UserCloudSync.clearLocalPersonalData();
+                        const guestUser = await AuthService.logout();
+                        AppState.anonUid = guestUser.uid;
+                        AppState.isAnonymous = true;
+                        AppState.loginId = '';
+                        AppState.activeFilter.useMyProfile = false;
+                        AppState.activeFilter.favoritesOnly = false;
+
+                        await refreshStateFromServices({ skipExternalSeed: true, forceCloudRefresh: true, skipUserPull: true });
+                        AppState.tempProfileDislikes = Object.assign({}, AppState.userProfile.dislikes);
+                        const nickEl = document.getElementById('profileNickname');
+                        const spEl = document.getElementById('profileSpiceLimit');
+                        if (nickEl) nickEl.value = AppState.userProfile.nickname || '';
+                        if (spEl) spEl.value = String(AppState.userProfile.spiceLimit);
+
+                        updateProfileHeaderUI();
+                        updatePointsHeaderUI();
+                        updateMyPostsCountUI();
+                        updateProfileSavedBtnUI();
+                        renderSavedSharedProfiles();
+                        renderProfileIngredients();
+                        renderGroupSearchPanel();
+                        renderAccountSectionUI();
+                        renderShops();
+                        showToast('ログアウトしました（ゲスト利用に戻りました）', 'info');
+                    } catch (err) {
+                        showToast((err && err.message) || 'ログアウトに失敗しました', 'error');
                     }
-                    updateProfileHeaderUI();
-                    updatePointsHeaderUI();
-                    openProfileModal();
-                    renderShops();
-                    showToast('プロフィールを復元しました', 'success');
-                } catch (e) {
-                    showToast((e && e.message) || '読み込みに失敗しました', 'error');
-                }
-            };
-            reader.readAsText(file);
+                },
+                { okLabel: 'ログアウト', okVariant: 'danger' }
+            );
         }
 
         function confirmDeleteSharedProfile(spId) {
@@ -8926,6 +9562,13 @@
             reader.onload = function () {
                 try {
                     const parsed = JSON.parse(String(reader.result));
+                    if (parsed && parsed.app === CONFIG.APP_NAME && parsed.profile) {
+                        showImportSharedResult({
+                            ok: false,
+                            error: 'これは旧バックアップファイルです。友達のプロフィール共有用ファイルを選択してください（自分の引継ぎはプロフィール画面下部の「IDログイン」をご利用ください）。'
+                        }, 'JSONファイル');
+                        return;
+                    }
                     showImportSharedResult(validateAndNormalizeSharedData(parsed), 'JSONファイル');
                 } catch (e) {
                     showImportSharedResult({ ok: false, error: 'JSONファイルの解析に失敗しました。' }, 'JSONファイル');
@@ -9755,8 +10398,16 @@
             });
         }
 
-        function openConfirmModal(msg, onOk) {
+        function openConfirmModal(msg, onOk, options) {
+            const opts = options || {};
             document.getElementById('confirmMessage').textContent = msg;
+            const okBtn = document.getElementById('confirmOkBtn');
+            if (okBtn) {
+                okBtn.textContent = opts.okLabel || '削除';
+                okBtn.className = opts.okVariant === 'primary'
+                    ? 'px-4 py-2 min-h-[36px] text-xs font-semibold bg-teal-600 text-white rounded-xl hover:bg-teal-700'
+                    : 'px-4 py-2 min-h-[36px] text-xs font-semibold bg-rose-600 text-white rounded-xl hover:bg-rose-700';
+            }
             AppState.confirmCallback = onOk;
             openModal('confirmModal');
         }
@@ -10538,16 +11189,14 @@
                         renderProfileIngredients();
                         break;
                     case 'save-user-profile': saveUserProfile(); break;
+                    case 'toggle-profile-account': toggleProfileAccountPanel(); break;
+                    case 'switch-account-tab': setAccountAuthTab(trigger.dataset.tab); break;
+                    case 'sync-account-now': handleAccountSyncNow(); break;
+                    case 'logout-account': handleAccountLogout(); break;
                     case 'copy-user-id':
                         Util.copyTextToClipboard(AppState.anonUid);
-                        showToast('匿名IDをコピーしました', 'success');
+                        showToast('サポート用IDをコピーしました', 'success');
                         break;
-                    case 'export-profile-backup': exportProfileBackup(); break;
-                    case 'trigger-import-backup': {
-                        const inp = document.getElementById('importBackupInput');
-                        if (inp) inp.click();
-                        break;
-                    }
                     case 'open-share-profile': openShareProfileModal(); break;
                     case 'generate-share-link': generateShareLink(); break;
                     case 'copy-share-link': copyShareLink(); break;
@@ -10656,8 +11305,11 @@
             const shareName = document.getElementById('shareDisplayName');
             if (shareName) shareName.addEventListener('input', renderSharePreview);
 
-            const impBackup = document.getElementById('importBackupInput');
-            if (impBackup) impBackup.addEventListener('change', handleImportBackup);
+            const accRegForm = document.getElementById('accountRegisterForm');
+            if (accRegForm) accRegForm.addEventListener('submit', handleAccountRegisterSubmit);
+
+            const accLoginForm = document.getElementById('accountLoginForm');
+            if (accLoginForm) accLoginForm.addEventListener('submit', handleAccountLoginSubmit);
 
             const impSharedJson = document.getElementById('importSharedJsonInput');
             if (impSharedJson) impSharedJson.addEventListener('change', handleImportSharedJsonFile);
@@ -10756,8 +11408,14 @@
 
         // --- アプリケーション起動 ---
         async function refreshStateFromServices(options) {
+            const opts = options || {};
             const user = await AuthService.getCurrentUser();
             AppState.anonUid = user.uid;
+            AppState.isAnonymous = !!user.isAnonymous;
+            AppState.loginId = user.loginId || '';
+            if (!user.isAnonymous && !opts.skipUserPull) {
+                await UserCloudSync.pullToLocal({ uploadIfMissing: true, throwOnError: false });
+            }
             AppState.userProfile = await ProfileRepository.getProfile();
             AppState.rewards = RewardsService.getState();
             applyBackgroundTheme(AppState.rewards.activeTheme);
@@ -10904,7 +11562,11 @@
             const nameEl = document.getElementById('headerUserName');
             const uidEl = document.getElementById('displayUserId');
 
-            if (nameEl) nameEl.textContent = AppState.userProfile.nickname ? AppState.userProfile.nickname : '設定';
+            if (nameEl) {
+                if (AppState.userProfile.nickname) nameEl.textContent = AppState.userProfile.nickname;
+                else if (!AppState.isAnonymous && AppState.loginId) nameEl.textContent = '@' + AppState.loginId;
+                else nameEl.textContent = '設定';
+            }
             if (uidEl) uidEl.textContent = AppState.anonUid;
         }
 
